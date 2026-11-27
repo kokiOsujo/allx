@@ -157,9 +157,9 @@ function setupUpdater() {
   autoUpdater.on('update-available', (i) => win && win.webContents.send('update:status', { state: 'downloading', version: i.version }));
   autoUpdater.on('download-progress', (p) => win && win.webContents.send('update:status', { state: 'progress', percent: Math.round(p.percent) }));
   autoUpdater.on('update-downloaded', (i) => win && win.webContents.send('update:status', { state: 'ready', version: i.version, notes: typeof i.releaseNotes === 'string' ? i.releaseNotes.replace(/<[^>]+>/g, '').slice(0, 300) : '' }));
-  autoUpdater.on('error', () => {});
+  autoUpdater.on('error', (e) => { try { require('fs').appendFileSync(path.join(app.getPath('userData'), 'update.log'), new Date().toISOString() + ' ' + (e && e.message || e) + '\n'); } catch (_) {} win && win.webContents.send('update:status', { state: 'error' }); });
   const check = () => autoUpdater.checkForUpdates().catch(() => {});
-  setTimeout(check, 5000); setInterval(check, 30 * 60 * 1000);
+  setTimeout(check, 4000); setInterval(check, 15 * 60 * 1000);
 }
 
 /* ---------- Atalhos globais (funcionam com o jogo aberto) ---------- */

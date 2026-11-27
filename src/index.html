@@ -849,11 +849,16 @@ function applyLocks(){document.querySelectorAll('.pixacts .sbtn').forEach(b=>b.c
 if(window.allx){window.allx.premiumGet().then(r=>{PREM=r;renderPrem();applyLocks()});
   window.allx.onPremiumChanged&&window.allx.onPremiumChanged(r=>{PREM=r;renderPrem();applyLocks();toast('Sua key Premium foi removida.')});
   window.allx.on('update:status',u=>{const bar=$('updBar');
-    if(u.state==='ready'){$('updTx').innerHTML=`<b>Nova atualização!</b> ALL.x ${esc(u.version)} está pronta.`;$('updGo').style.display='';bar.classList.add('show')}
+    if(u.state==='ready'){$('updGo').style.display='';bar.classList.add('show');clearInterval(window._updT);
+      const busy=()=>S.live||S.rec;let n=15;
+      const tick=()=>{if(busy()){$('updTx').innerHTML=`<b>Atualização ${esc(u.version)} pronta.</b> Instala quando a live acabar.`;return}
+        $('updTx').innerHTML=`<b>Atualizando pra ${esc(u.version)}</b> em ${n}s…`;if(n--<=0){clearInterval(window._updT);$('updTx').textContent='Reiniciando…';window.allx.updateInstall()}};
+      tick();window._updT=setInterval(tick,1000)}
+    else if(u.state==='error'){if(u.manual){$('updTx').innerHTML='Não consegui atualizar sozinho. Tente de novo em alguns minutos.';$('updGo').style.display='none';bar.classList.add('show')}}
     else if(u.state==='downloading'){$('updTx').innerHTML=`Baixando a atualização ${esc(u.version)}…`;$('updGo').style.display='none';bar.classList.add('show')}
     else if(u.state==='progress'){$('updTx').innerHTML=`Baixando a atualização… ${u.percent}%`}});}
-$('updGo').onclick=()=>{$('updTx').textContent='Reiniciando…';window.allx.updateInstall()};
-$('updLater').onclick=()=>$('updBar').classList.remove('show');
+$('updGo').onclick=()=>{clearInterval(window._updT);$('updTx').textContent='Reiniciando…';window.allx.updateInstall()};
+$('updLater').onclick=()=>{clearInterval(window._updT);$('updBar').classList.remove('show')};
 renderPrem();
 
 
