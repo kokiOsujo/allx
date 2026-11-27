@@ -2,7 +2,7 @@ const { app, BrowserWindow, Menu, Tray, nativeImage, shell, ipcMain, safeStorage
 let tray = null, quitting = false, trayTold = false;
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
-app.on('before-quit', () => { quitting = true; });
+app.on('before-quit', () => { quitting = true; try { obsCloseIfOurs(); } catch (e) {} });
 const os = require('os');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -254,6 +254,14 @@ ipcMain.handle('remote:stop', () => { if (remote.srv) { remote.srv.close(); remo
 
 
 function showWin() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+async function trayQuit() {
+  let busy = false;
+  try { busy = await win.webContents.executeJavaScript('!!(window.S&&(S.live||S.rec))'); } catch (e) {}
+  if (busy) { const { dialog } = require('electron'); showWin();
+    const r = await dialog.showMessageBox(win, { type: 'warning', buttons: ['Continuar', 'Sair mesmo assim'], defaultId: 0, cancelId: 0, title: 'ALL.x', message: 'Você está ao vivo ou gravando.', detail: 'Se sair, o OBS continua transmitindo sem o ALL.x.' });
+    if (r.response !== 1) return; OBSX.closeOnQuit = false; }
+  quitting = true; app.quit();
+}
 function setupTray() {
   try {
     const img = nativeImage.createFromPath(path.join(__dirname, 'src', 'icon.png')).resize({ width: 16, height: 16 });
@@ -262,11 +270,78 @@ function setupTray() {
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: 'Abrir ALL.x', click: showWin },
       { type: 'separator' },
-      { label: 'Sair', click: () => { quitting = true; app.quit(); } }
+      { label: 'Sair', click: trayQuit }
     ]));
     tray.on('click', showWin);
     tray.on('double-click', showWin);
   } catch (e) {}
+}
+
+/* ---------- OBS junto ---------- */
+const OBSX = { child: null, closeOnQuit: true };
+function obsCandidates() {
+  const pf = process.env['ProgramFiles'] || 'C:\\Program Files', pf86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
+  return [path.join(pf, 'obs-studio', 'bin', '64bit', 'obs64.exe'), path.join(pf86, 'obs-studio', 'bin', '64bit', 'obs64.exe'),
+    path.join(pf86, 'Steam', 'steamapps', 'common', 'OBS Studio', 'bin', '64bit', 'obs64.exe'), path.join(pf, 'Steam', 'steamapps', 'common', 'OBS Studio', 'bin', '64bit', 'obs64.exe')];
+}
+function obsRegPath() {
+  return new Promise((res) => {
+    if (process.platform !== 'win32') return res(null);
+    require('child_process').execFile('reg', ['query', 'HKLM\\SOFTWARE\\OBS Studio', '/ve'], { windowsHide: true }, (e, out) => {
+      const m = !e && /REG_SZ\s+(.+)/.exec(out || ''); res(m ? path.join(m[1].trim(), 'bin', '64bit', 'obs64.exe') : null);
+    });
+  });
+}
+async function obsFind(custom) {
+  const list = [custom, await obsRegPath(), ...obsCandidates()].filter(Boolean);
+  for (const p of list) { try { if (fs.existsSync(p)) return p; } catch (e) {} }
+  return null;
+}
+function obsRunning() {
+  return new Promise((res) => {
+    if (process.platform !== 'win32') return res(false);
+    require('child_process').execFile('tasklist', ['/FI', 'IMAGENAME eq obs64.exe', '/NH'], { windowsHide: true }, (e, out) => res(!e && /obs64\.exe/i.test(out || '')));
+  });
+}
+function obsWsConfig() {
+  // liga o servidor WebSocket do OBS (só com o OBS fechado) e devolve porta e senha
+  try {
+    const dir = path.join(app.getPath('appData'), 'obs-studio', 'plugin_config', 'obs-websocket');
+    const f = path.join(dir, 'config.json');
+    let c = {}; try { c = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) {}
+    let changed = false;
+    if (!c.server_enabled) { c.server_enabled = true; changed = true; }
+    if (!c.server_port) { c.server_port = 4455; changed = true; }
+    if (c.auth_required === undefined) { c.auth_required = true; changed = true; }
+    if (c.auth_required && !c.server_password) { c.server_password = crypto.randomBytes(12).toString('base64').replace(/[^a-zA-Z0-9]/g, '').slice(0, 16); changed = true; }
+    if (c.first_load === undefined || c.first_load) { c.first_load = false; changed = true; }
+    if (c.alerts_enabled === undefined) c.alerts_enabled = false;
+    if (changed) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, JSON.stringify(c, null, 2)); }
+    return { port: String(c.server_port), pass: c.auth_required ? c.server_password : '' };
+  } catch (e) { return null; }
+}
+ipcMain.handle('obs:status', async (e, custom) => ({ path: await obsFind(custom), running: await obsRunning() }));
+ipcMain.handle('obs:launch', async (e, o = {}) => {
+  const exe = await obsFind(o.custom); if (!exe) return { ok: false, why: 'notfound' };
+  if (await obsRunning()) return { ok: true, already: true };
+  const ws = obsWsConfig();
+  const args = ['--disable-shutdown-check', '--disable-updater'];
+  if (o.hide) args.push('--minimize-to-tray');
+  try {
+    OBSX.child = spawn(exe, args, { cwd: path.dirname(exe), detached: true, stdio: 'ignore', windowsHide: false });
+    OBSX.child.unref(); OBSX.closeOnQuit = o.close !== false;
+    OBSX.child.on('exit', () => { OBSX.child = null; });
+  } catch (err) { return { ok: false, why: String(err.message || err) }; }
+  return { ok: true, ws };
+});
+ipcMain.handle('obs:pick', async () => {
+  const { dialog } = require('electron');
+  const r = await dialog.showOpenDialog(win, { title: 'Onde está o obs64.exe?', filters: [{ name: 'OBS', extensions: ['exe'] }], properties: ['openFile'] });
+  return r.canceled ? null : r.filePaths[0];
+});
+function obsCloseIfOurs() {
+  if (!OBSX.child || !OBSX.closeOnQuit || process.platform !== 'win32') return;
+  try { require('child_process').execFile('taskkill', ['/PID', String(OBSX.child.pid)], { windowsHide: true }); } catch (e) {}
 }
 /* ---------- janela ---------- */
 function create() {

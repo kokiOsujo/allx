@@ -162,6 +162,12 @@ hr.sep{border:0;border-top:1px solid var(--line)}
 .sbtn:active{transform:scale(.96)}
 .sbtn.ghost{background:var(--chip);color:var(--text)}
 .modal.wide{width:min(620px,94vw)}
+.obsboot{position:fixed;left:50%;top:84px;transform:translate(-50%,-20px);opacity:0;pointer-events:none;z-index:9999;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.28);transition:.25s}
+.obsboot.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.obsboot .obi{width:38px;height:38px;border-radius:11px;background:var(--chip);display:grid;place-items:center;font-size:18px}
+.obsboot .obt{display:flex;flex-direction:column;min-width:190px}.obsboot .obt b{font-size:14px}.obsboot .obt small{font-size:12px;color:var(--muted)}
+.obsboot .obb{height:36px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--text);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.obsboot .obb.pri{background:var(--coral);color:#fff;border-color:transparent}
 /* modais v2 */
 .modal.m2{width:min(600px,94vw);padding:22px 24px 18px;max-height:92vh;overflow:auto}
 .m2 .mh{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
@@ -375,11 +381,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
   </section>
 </div>
 
+<div class="obsboot" id="obsBoot"><div class="obi">🎬</div><div class="obt"><b id="obsBootT">Abrindo o OBS em 3…</b><small id="obsBootS">o ALL.x liga e conecta sozinho</small></div><button class="obb" id="obsSkip">Entrar sem o OBS</button><button class="obb pri" id="obsNow">Abrir agora</button></div>
 <div class="veil" id="veil"><div class="modal m2">
   <div class="mh"><div class="mhi">⚙️</div><div class="mht"><h2>Configurações</h2><p>Conexão com o OBS e extras do ALL.x.</p></div><button class="mx" id="mX" title="Fechar">✕</button></div>
   <div class="mtabs"><button class="on" data-tab="obs">OBS</button><button data-tab="ext">Extras</button></div>
   <div class="mtab" data-pane="obs">
-    <div class="mcon" id="oCon"><span class="mcd" id="oConDot"></span><div class="mct"><b id="oConName"></b><small id="oConSub"></small></div><button class="mbtn danger" id="oOff">Desconectar</button></div>
+    <div class="mcon" id="oCon"><span class="mcd" id="oConDot"></span><div class="mct"><b id="oConName"></b><small id="oConSub"></small></div><button class="mbtn danger" id="oOff">Desconectar</button><button class="mbtn" id="oOpen" style="height:34px;font-size:13px">Abrir o OBS</button></div>
     <div class="mnote">No OBS: <b>Ferramentas → Configurações do servidor WebSocket</b>, marque <b>Ativar</b> e copie a senha em <b>Mostrar informações de conexão</b>.</div>
     <div class="mrow"><div class="mfield"><span>Endereço</span><input id="fHost" value="localhost"></div><div class="mfield sm"><span>Porta</span><input id="fPort" value="4455"></div></div>
     <div class="mfield"><span>Senha</span><div class="mpw"><input id="fPass" type="password" placeholder="senha do servidor WebSocket"><button class="meye" data-eye="fPass" title="Mostrar">👁</button></div></div>
@@ -391,6 +398,13 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
       <button data-opt="micw"><b>Aviso de mic mudo</b><small>avisa se você falar com o mic mutado</small></button>
       <button data-opt="vclip"><b>Clipe vertical</b><small>todo Replay vira vídeo pra TikTok, Shorts e Reels</small></button>
     </div>
+    <div class="msec">OBS junto</div>
+    <div class="toggles">
+      <button data-opt="obsauto"><b>Abrir o OBS junto</b><small>liga o OBS quando o ALL.x abre (dá pra pular na hora)</small></button>
+      <button data-opt="obshide"><b>Deixar o OBS escondido</b><small>abre minimizado, só na bandeja</small></button>
+      <button data-opt="obsclose"><b>Fechar o OBS ao sair</b><small>só se foi o ALL.x que abriu, e nunca com live ou gravação</small></button>
+    </div>
+    <div class="mnote" style="margin-top:10px;display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="obsPathTx">Caminho do OBS: automático</span><button class="mbtn" style="height:30px;font-size:12px" id="obsPathBtn">Trocar</button></div>
     <div class="mnote" style="margin-top:12px">Fechou no X? O ALL.x continua na bandeja, perto do relógio. Pra sair de vez, clique com o botão direito no ícone e em Sair.</div>
   </div>
   <div class="mfoot"><span style="flex:1"></span><button class="mbtn" id="mCancel">Fechar</button><button class="mbtn primary" id="mOk">Conectar</button></div>
@@ -564,7 +578,7 @@ const OBS={ws:null,ok:false,id:0,pend:{},off:localStorage.getItem('allx-obs-off'
 };
 function setStatus(kind,text){$('dot').className='dot'+(kind?' '+kind:'');$('stText').textContent=text}
 function cfg(){return JSON.parse(localStorage.getItem('allx-obs')||'{"host":"localhost","port":"4455","pass":""}')}
-function drawOCon(){const st=$('stText').textContent;$('oConDot').style.background=OBS.ok?'var(--good)':'var(--muted)';$('oConName').textContent=OBS.ok?'Conectado ao OBS':'OBS desconectado';$('oConSub').textContent=OBS.ok?(cfg().host+':'+cfg().port):(OBS.off?'Você desconectou. Toque em Conectar pra voltar.':'Modo '+(st||'demonstração'));$('oOff').style.display=OBS.ok?'':'none'}
+function drawOCon(){const st=$('stText').textContent;$('oConDot').style.background=OBS.ok?'var(--good)':'var(--muted)';$('oConName').textContent=OBS.ok?'Conectado ao OBS':'OBS desconectado';$('oConSub').textContent=OBS.ok?(cfg().host+':'+cfg().port):(OBS.off?'Você desconectou. Toque em Conectar pra voltar.':'Modo '+(st||'demonstração'));$('oOff').style.display=OBS.ok?'':'none';$('oOpen').style.display=!OBS.ok&&window.allx&&allx.obsLaunch?'':'none'}
 function cfgTab(t){document.querySelectorAll('#veil [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('#veil [data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t);$('mOk').style.display=t==='obs'?'':'none'}
 function openCfg(){const c=cfg();$('fHost').value=c.host;$('fPort').value=c.port;$('fPass').value=c.pass;cfgTab('obs');drawOCon();$('veil').classList.add('open')}
 document.querySelectorAll('#veil [data-tab]').forEach(b=>b.onclick=()=>cfgTab(b.dataset.tab));
@@ -971,7 +985,7 @@ renderPrem();
 
 
 /* ================= EXTRAS v1.1 ================= */
-const OPTS=Object.assign({hk:true,rescue:true,micw:true,vclip:true},JSON.parse(localStorage.getItem('allx-opts')||'{}'));
+const OPTS=Object.assign({hk:true,rescue:true,micw:true,vclip:true,obsauto:true,obshide:true,obsclose:true},JSON.parse(localStorage.getItem('allx-opts')||'{}'));
 function saveOpts(){localStorage.setItem('allx-opts',JSON.stringify(OPTS))}
 function drawOpts(){document.querySelectorAll('[data-opt]').forEach(b=>{b.classList.toggle('on',!!OPTS[b.dataset.opt]);b.onclick=()=>{OPTS[b.dataset.opt]=!OPTS[b.dataset.opt];saveOpts();drawOpts();applyOpts(b.dataset.opt)}})}
 async function applyOpts(which){
@@ -1092,7 +1106,30 @@ $('sumClose').onclick=()=>$('vSum').classList.remove('open');
 function renderAll(){renderTop();renderScenes();renderKeys();renderMixer();renderQuality();renderTrans()}
 setTheme(localStorage.getItem('allx-theme')||'light');
 enterDemo();
-if(localStorage.getItem('allx-obs'))autoConnect(true);else autoConnect(true);
+
+/* ---- OBS junto ---- */
+const obsCustom=()=>localStorage.getItem('allx-obs-path')||'';
+function drawObsPath(){$('obsPathTx').textContent='Caminho do OBS: '+(obsCustom()||'automático')}
+async function obsOpen(){const r=await allx.obsLaunch({hide:OPTS.obshide,close:OPTS.obsclose,custom:obsCustom()});
+  if(!r.ok){if(r.why==='notfound'){toast('Não achei o OBS. Instale em obsproject.com ou escolha o caminho em ⚙ → Extras.');}else toast('Não deu pra abrir o OBS: '+r.why);autoConnect(true);return}
+  if(r.ws){const c=cfg();if(!c.host||c.host==='localhost'){localStorage.setItem('allx-obs',JSON.stringify({host:'localhost',port:r.ws.port,pass:r.ws.pass}))}}
+  OBS.off=false;localStorage.removeItem('allx-obs-off');setStatus('wait',r.already?'Conectando…':'Iniciando o OBS…');
+  clearTimeout(OBS._rt);OBS._rt=setTimeout(()=>autoConnect(true),r.already?200:4000)}
+async function obsBoot(){
+  if(!(window.allx&&allx.obsStatus)||!OPTS.obsauto||OBS.off){autoConnect(true);return}
+  let st;try{st=await allx.obsStatus(obsCustom())}catch(e){autoConnect(true);return}
+  if(st.running||!st.path){autoConnect(true);return}
+  let n=3,t;const box=$('obsBoot'),end=()=>{clearInterval(t);box.classList.remove('show')};
+  $('obsBootT').textContent='Abrindo o OBS em '+n+'…';box.classList.add('show');setStatus('wait','Abrindo o OBS…');
+  t=setInterval(()=>{n--;if(n<=0){end();obsOpen()}else $('obsBootT').textContent='Abrindo o OBS em '+n+'…'},1000);
+  $('obsNow').onclick=()=>{end();obsOpen()};
+  $('obsSkip').onclick=()=>{end();OBS.off=true;setStatus('','Sem OBS');enterDemo();toast('Entrou sem o OBS. Pra ligar depois: ⚙ → Abrir o OBS')}}
+if(window.allx&&allx.obsPick){$('obsPathBtn').onclick=async()=>{const p=await allx.obsPick();if(p){localStorage.setItem('allx-obs-path',p);drawObsPath();toast('Caminho do OBS salvo')}};
+  $('oOpen').onclick=()=>{$('veil').classList.remove('open');obsOpen()}}
+else{$('obsPathBtn').style.display='none'}
+drawObsPath();
+obsBoot();
+
 </script>
 </body>
 </html>

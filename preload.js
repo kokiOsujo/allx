@@ -21,5 +21,8 @@ contextBridge.exposeInMainWorld('allx', {
   remoteStart: () => ipcRenderer.invoke('remote:start'),
   remoteStop: () => ipcRenderer.invoke('remote:stop'),
   remoteState: (s) => ipcRenderer.invoke('remote:state', s),
+  obsStatus: (c) => ipcRenderer.invoke('obs:status', c),
+  obsLaunch: (o) => ipcRenderer.invoke('obs:launch', o),
+  obsPick: () => ipcRenderer.invoke('obs:pick'),
   on: (ch, fn) => { if (/^(livepix:(status|message|history)|update:status|hotkey|remote:act)$/.test(ch)) ipcRenderer.on(ch, (e, d) => fn(d)); }
 });
