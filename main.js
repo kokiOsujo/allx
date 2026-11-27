@@ -328,9 +328,13 @@ ipcMain.handle('obs:launch', async (e, o = {}) => {
   const args = ['--disable-shutdown-check', '--disable-updater'];
   if (o.hide) args.push('--minimize-to-tray');
   try {
-    OBSX.child = spawn(exe, args, { cwd: path.dirname(exe), detached: true, stdio: 'ignore', windowsHide: false });
+    if (o.admin && process.platform === 'win32') {
+      const q = (x) => "'" + String(x).replace(/'/g, "''") + "'";
+      OBSX.child = spawn('powershell', ['-NoProfile', '-WindowStyle', 'Hidden', '-Command', `Start-Process -FilePath ${q(exe)} -WorkingDirectory ${q(path.dirname(exe))} -ArgumentList ${q(args.join(' '))} -Verb RunAs`], { detached: true, stdio: 'ignore', windowsHide: true });
+      OBSX.admin = true;
+    } else OBSX.child = spawn(exe, args, { cwd: path.dirname(exe), detached: true, stdio: 'ignore', windowsHide: false });
     OBSX.child.unref(); OBSX.closeOnQuit = o.close !== false;
-    OBSX.child.on('exit', () => { OBSX.child = null; });
+    if (!OBSX.admin) OBSX.child.on('exit', () => { OBSX.child = null; });
   } catch (err) { return { ok: false, why: String(err.message || err) }; }
   return { ok: true, ws };
 });
@@ -341,11 +345,15 @@ ipcMain.handle('obs:pick', async () => {
 });
 function obsCloseIfOurs() {
   if (!OBSX.child || !OBSX.closeOnQuit || process.platform !== 'win32') return;
-  try { require('child_process').execFile('taskkill', ['/PID', String(OBSX.child.pid)], { windowsHide: true }); } catch (e) {}
+  try { require('child_process').execFile('taskkill', OBSX.admin ? ['/IM', 'obs64.exe'] : ['/PID', String(OBSX.child.pid)], { windowsHide: true }); } catch (e) {}
 }
+const START_HIDDEN = process.argv.includes('--hidden');
+ipcMain.handle('app:hidden', () => START_HIDDEN);
+ipcMain.handle('win:show', () => { showWin(); });
+ipcMain.handle('app:login', (e, on) => { try { app.setLoginItemSettings({ openAtLogin: !!on, args: ['--hidden'] }); return app.getLoginItemSettings({ args: ['--hidden'] }).openAtLogin; } catch (_) { return false; } });
 /* ---------- janela ---------- */
 function create() {
-  const splash = new BrowserWindow({ width: 520, height: 380, frame: false, transparent: true, resizable: false, movable: true, alwaysOnTop: true, skipTaskbar: false, center: true, show: true, backgroundColor: '#00000000', icon: path.join(__dirname, 'src', 'icon.png'), webPreferences: { contextIsolation: true } });
+  const splash = START_HIDDEN ? { isDestroyed: () => true, close() {}, loadFile() {}, webContents: {} } : new BrowserWindow({ width: 520, height: 380, frame: false, transparent: true, resizable: false, movable: true, alwaysOnTop: true, skipTaskbar: false, center: true, show: true, backgroundColor: '#00000000', icon: path.join(__dirname, 'src', 'icon.png'), webPreferences: { contextIsolation: true } });
   splash.loadFile(path.join(__dirname, 'src', 'splash.html'));
   const t0 = Date.now();
   win = new BrowserWindow({
@@ -370,10 +378,10 @@ function create() {
     if (!trayTold) { trayTold = true; try { if (tray.displayBalloon) tray.displayBalloon({ title: 'ALL.x continua aberto', content: 'Ele ficou aqui na bandeja. Clique no ícone pra voltar ou com o botão direito pra sair.', iconType: 'info' }); else new Notification({ title: 'ALL.x continua aberto', body: 'Ele ficou na bandeja. Clique no ícone pra voltar.' }).show(); } catch (_) {} }
   });
   win.once('ready-to-show', () => {
-    const wait = Math.max(0, 3700 - (Date.now() - t0));
+    const wait = START_HIDDEN ? 0 : Math.max(0, 3700 - (Date.now() - t0));
     setTimeout(() => {
       if (!splash.isDestroyed()) splash.webContents.executeJavaScript('window.splashDone && splashDone()').catch(() => {});
-      setTimeout(() => { win.show(); win.focus(); if (!splash.isDestroyed()) splash.close(); }, 800);
+      setTimeout(() => { if (!START_HIDDEN) { win.show(); win.focus(); } if (!splash.isDestroyed()) splash.close(); }, 800);
     }, wait);
   });
 }

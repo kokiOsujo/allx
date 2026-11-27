@@ -168,6 +168,16 @@ hr.sep{border:0;border-top:1px solid var(--line)}
 .obsboot .obt{display:flex;flex-direction:column;min-width:190px}.obsboot .obt b{font-size:14px}.obsboot .obt small{font-size:12px;color:var(--muted)}
 .obsboot .obb{height:36px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--text);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
 .obsboot .obb.pri{background:var(--coral);color:#fff;border-color:transparent}
+.pfbtn{margin-top:10px;width:100%;height:36px;border-radius:11px;border:1px dashed var(--line);background:transparent;color:var(--text);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}.pfbtn:hover{border-color:var(--coral);color:var(--coral)}
+.m2 select{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 12px;font-family:inherit;font-size:14px}
+.m2 input[type=date],.m2 input[type=time]{color-scheme:light dark}
+.camrow{display:flex;gap:14px;align-items:center;padding:10px;border-radius:14px;background:var(--chip);margin-bottom:8px}
+.camrow .cv{width:112px;height:63px;border-radius:8px;background:linear-gradient(135deg,#2b3a55,#3d2b4a);position:relative;flex-shrink:0;overflow:hidden}
+.camrow .cv i{position:absolute;border-radius:4px;background:var(--coral);border:2px solid #fff;box-sizing:border-box;transition:.2s}
+.camrow .cn{flex:1;min-width:0}.camrow .cn b{font-size:14px;display:block;margin-bottom:6px}
+.camrow .opt{margin:0;flex-wrap:wrap}.camrow .opt button{height:28px;padding:0 10px;font-size:12px}
+.pfi{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--chip);margin-top:8px}
+.pfi input{margin-top:3px;width:18px;height:18px;accent-color:var(--coral);flex-shrink:0}.pfi b{font-size:14px;display:block}.pfi small{font-size:12px;color:var(--muted);line-height:1.45}
 /* modais v2 */
 .modal.m2{width:min(600px,94vw);padding:22px 24px 18px;max-height:92vh;overflow:auto}
 .m2 .mh{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
@@ -265,6 +275,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
 .opt button.locked::after{content:" 🔒";font-size:11px}
 .updbar{position:fixed;left:50%;top:16px;transform:translate(-50%,-140%);z-index:60;display:flex;align-items:center;gap:12px;background:var(--panel);color:var(--text);border-radius:18px;padding:10px 12px 10px 16px;box-shadow:0 12px 40px rgba(0,0,0,.18);transition:transform .35s cubic-bezier(.2,1.3,.4,1);font-size:14px}
 .updbar.show{transform:translate(-50%,0)}.updbar .ud{font-size:18px}
+.cdchip.ag{background:var(--chip);color:var(--text);font-weight:700;font-size:13px;white-space:nowrap;height:36px;border:1px solid var(--line)}
+.modal label.pfi{display:flex;margin:8px 0 0;font-weight:400;cursor:pointer}.modal .pfi input{width:18px;height:18px;padding:0;margin:2px 0 0;flex:0 0 18px;appearance:auto}
 .cdchip{display:none;height:40px;padding:0 14px;border-radius:12px;background:var(--coral);color:#fff;font-weight:800;font-variant-numeric:tabular-nums}.cdchip.show{display:inline-flex;align-items:center}
 .toggles{display:flex;flex-direction:column;gap:8px}
 .toggles button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 14px 10px 54px;border-radius:14px;background:var(--chip);position:relative;font-size:14px}
@@ -308,6 +320,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
 .top .ico .iconbtn.prem.on{background:linear-gradient(180deg,#F8DE7E,#EFC24A)}
 .top .seg .qi,.top .logo .name{display:none}
 @media(max-width:1500px){.top #stText{display:none}}
+@media(max-width:1600px){.top .seg .lbl{display:none}.top .seg #btnInfo{padding:0 12px}}
+@media(max-width:1420px){.top #agChip{display:none!important}.top .seg #btnPlat{flex-shrink:1;max-width:160px}.top .tstat .status{display:none}.top .logo{display:none}}
 .top .seg .pill{flex-shrink:0}
 @media(max-width:1360px){.top .seg .lbl{display:none}.top .seg #btnInfo{padding:0 12px}}
 @media(max-width:1180px){.top{flex-wrap:wrap}}
@@ -344,8 +358,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
     <button class="pill" id="btnPlat" title="Canal e plataforma"><span class="pdot" id="pDot"></span><span id="pLabel">Escolher canal</span></button></div>
     <div class="spacer"></div>
     <div class="tstat"><div class="timer" id="timer">00:00:00</div><div class="status"><span class="dot" id="dot"></span><span id="stText">Desconectado</span></div></div>
-    <button class="cdchip" id="cdChip" title="Pular contagem"></button>
-    <div class="tg ico"><button class="iconbtn" id="btnPhone" title="Controle pelo celular"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></svg></button><button class="iconbtn" id="btnChat" title="Abrir chat do canal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button><button class="iconbtn prem" id="btnPrem" title="Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></button><button class="iconbtn" id="btnTheme" title="Tema claro/escuro"></button><button class="iconbtn" id="btnCfg" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <button class="cdchip" id="cdChip" title="Pular contagem"></button><button class="cdchip ag" id="agChip" title="Live agendada"></button>
+    <div class="tg ico"><button class="iconbtn" id="btnSched" title="Agendar live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><button class="iconbtn" id="btnCam" title="Enquadrar câmera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg></button><button class="iconbtn" id="btnPhone" title="Controle pelo celular"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></svg></button><button class="iconbtn" id="btnChat" title="Abrir chat do canal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button><button class="iconbtn prem" id="btnPrem" title="Premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></button><button class="iconbtn" id="btnTheme" title="Tema claro/escuro"></button><button class="iconbtn" id="btnCfg" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </header>
 
   <hr class="sep">
@@ -370,7 +384,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
       <svg class="spark" id="spCpu" viewBox="0 0 200 46" preserveAspectRatio="none"></svg>
       <div class="row"><span>Quadros perdidos</span><b id="hDrop">0,0%</b></div>
       <div class="chips"><span class="chipx" id="cFps">60 fps</span><span class="chipx" id="cRes">1920×1080</span><span class="chipx" id="cRender">render 0 pulados</span></div>
-      <div class="alert" id="hAlert"></div>
+      <div class="alert" id="hAlert"></div><button class="pfbtn" id="btnPerf">🚀 Modo desempenho</button>
     </div>
     <div class="card pix"><h3>Pix ao vivo <small id="pixSt">desligado</small></h3>
       <div class="pixtot"><span>Nesta live</span><b id="pixTot">R$ 0,00</b></div>
@@ -382,6 +396,29 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
 </div>
 
 <div class="obsboot" id="obsBoot"><div class="obi">🎬</div><div class="obt"><b id="obsBootT">Abrindo o OBS em 3…</b><small id="obsBootS">o ALL.x liga e conecta sozinho</small></div><button class="obb" id="obsSkip">Entrar sem o OBS</button><button class="obb pri" id="obsNow">Abrir agora</button></div>
+<div class="veil" id="vAg"><div class="modal m2">
+  <div class="mh"><div class="mhi">📅</div><div class="mht"><h2>Agendar live</h2><p>O ALL.x avisa antes, abre o OBS e pode começar sozinho com contagem.</p></div><button class="mx" id="agX">✕</button></div>
+  <div class="msec">Quando</div>
+  <div class="mrow"><div class="mfield"><span>Dia</span><input type="date" id="agDate"></div><div class="mfield sm"><span>Hora</span><input type="time" id="agTime" value="20:00"></div></div>
+  <div class="mfield"><span>Repetir toda semana <em>opcional</em></span><div class="opt" id="agDays"></div></div>
+  <div class="msec">Na hora</div>
+  <div class="mfield"><span>Começar sozinho com contagem</span><div class="opt" id="agAuto"></div></div>
+  <div class="toggles" style="margin-top:12px"><button data-opt="agpre"><b>Preparar 10 min antes</b><small>abre o OBS, conecta e avisa você</small></button><button data-opt="login"><b>Iniciar com o Windows</b><small>o ALL.x fica escondido na bandeja esperando a live</small></button></div>
+  <div class="mnote" id="agNext"></div>
+  <div class="mfoot"><button class="mbtn danger" id="agDel">Remover</button><span style="flex:1"></span><button class="mbtn" id="agCancel">Fechar</button><button class="mbtn primary" id="agOk">Agendar</button></div>
+</div></div>
+<div class="veil" id="vCam"><div class="modal m2" style="width:min(720px,94vw)">
+  <div class="mh"><div class="mhi">🎥</div><div class="mht"><h2>Enquadrar câmera</h2><p>Escolha onde a câmera fica em cada cena. O ALL.x posiciona no OBS.</p></div><button class="mx" id="camX">✕</button></div>
+  <div class="mfield"><span>Câmera</span><select id="camSrc"></select></div>
+  <div class="msec">Cenas</div><div id="camList"></div>
+  <div class="mfoot"><button class="mbtn" id="camSug">Usar sugestão</button><span style="flex:1"></span><button class="mbtn" id="camCancel">Fechar</button><button class="mbtn primary" id="camOk">Aplicar no OBS</button></div>
+</div></div>
+<div class="veil" id="vPerf"><div class="modal m2">
+  <div class="mh"><div class="mhi">🚀</div><div class="mht"><h2>Modo desempenho</h2><p>Live lisa pra quem assiste, sem pesar o jogo de quem joga.</p></div><button class="mx" id="pfX">✕</button></div>
+  <div id="pfList"></div>
+  <div class="mnote" id="pfDiag"></div>
+  <div class="mfoot"><span style="flex:1"></span><button class="mbtn" id="pfCancel">Fechar</button><button class="mbtn primary" id="pfOk">Aplicar</button></div>
+</div></div>
 <div class="veil" id="veil"><div class="modal m2">
   <div class="mh"><div class="mhi">⚙️</div><div class="mht"><h2>Configurações</h2><p>Conexão com o OBS e extras do ALL.x.</p></div><button class="mx" id="mX" title="Fechar">✕</button></div>
   <div class="mtabs"><button class="on" data-tab="obs">OBS</button><button data-tab="ext">Extras</button></div>
@@ -402,6 +439,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
     <div class="toggles">
       <button data-opt="obsauto"><b>Abrir o OBS junto</b><small>liga o OBS quando o ALL.x abre (dá pra pular na hora)</small></button>
       <button data-opt="obshide"><b>Deixar o OBS escondido</b><small>abre minimizado, só na bandeja</small></button>
+      <button data-opt="obsadmin"><b>Abrir o OBS como administrador</b><small>dá prioridade pro OBS na placa de vídeo, evita travar com jogo pesado</small></button>
       <button data-opt="obsclose"><b>Fechar o OBS ao sair</b><small>só se foi o ALL.x que abriu, e nunca com live ou gravação</small></button>
     </div>
     <div class="mnote" style="margin-top:10px;display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="obsPathTx">Caminho do OBS: automático</span><button class="mbtn" style="height:30px;font-size:12px" id="obsPathBtn">Trocar</button></div>
@@ -596,7 +634,7 @@ const DEMO_INPUTS=[{name:'Mic',vol:62,muted:false},{name:'Jogo',vol:78,muted:fal
 
 function enterDemo(){if(S.demo&&S.scenes.length)return;S.demo=true;setTimeout(()=>{if(!OBS.ok&&!/Senha|conectar/.test($('stText').textContent))setStatus('','Demonstração')},50);S.scenes=DEMO_SCENES.slice();if(!S.scenes.includes(S.current))S.current='Início';S.inputs=DEMO_INPUTS.map(x=>({...x}));S.trans=DEMO_TRANS.map(x=>({...x}));S.curTrans='Esmaecer';S.thumbs={};S.live=false;S.rec=false;renderAll()}
 
-async function onConnected(){
+async function onConnected(){setTimeout(()=>{if(S.camPending)applyCam().catch(()=>{})},3000);
   S.demo=false;setStatus('ok','OBS conectado');toast('Conectado ao OBS 💜');
   try{
     const sp=await OBS.call('GetSpecialInputs');S.special=sp;
@@ -743,7 +781,7 @@ async function tickHealth(){
   let kbps=0,cpu=0,drop=0,fps=S.video.fps,render=0,ssv=null;
   if(S.demo){kbps=S.live?S.vbit*(0.9+Math.random()*0.15):0;cpu=12+Math.random()*10;drop=0}
   else if(OBS.ok){try{const st=await OBS.call('GetStats');cpu=st.cpuUsage;fps=Math.round(st.activeFps);render=st.renderSkippedFrames;
-      const ss=await OBS.call('GetStreamStatus');ssv=ss;const now=Date.now();
+      const ss=await OBS.call('GetStreamStatus');ssv=ss;try{perfSample(st,ss);perfAuto()}catch(_){}const now=Date.now();
       if(ss.outputActive){if(S.lastBytes!=null&&ss.outputBytes>=S.lastBytes)kbps=(ss.outputBytes-S.lastBytes)*8/((now-S.lastT)/1000)/1000;S.lastBytes=ss.outputBytes;S.lastT=now;
         drop=ss.outputTotalFrames?ss.outputSkippedFrames/ss.outputTotalFrames*100:0}else S.lastBytes=null}catch(e){}}
   typeof rescueTick==='function'&&rescueTick(ssv,kbps);typeof sessTick==='function'&&sessTick(kbps,drop);S.bit.push(kbps);S.cpu.push(cpu);if(S.bit.length>60){S.bit.shift();S.cpu.shift()}
@@ -753,7 +791,9 @@ async function tickHealth(){
   spark($('spBit'),S.bit,Math.max(S.vbit*1.3,1000),cs.getPropertyValue('--good').trim()||'#4CB86A');
   spark($('spCpu'),S.cpu,100,cs.getPropertyValue('--rose').trim());
   const a=$('hAlert');let msg='';
-  if(drop>1)msg='Sua internet está perdendo quadros. Tente baixar a qualidade pra 720p.';
+  const pd=typeof perfDiag==='function'&&perfDiag();
+  if(pd)msg=pd.t;
+  else if(drop>1)msg='Sua internet está perdendo quadros. Abra o Modo desempenho.';
   else if(cpu>85)msg='O PC está no limite (CPU alta). Feche programas ou baixe pra 30fps.';
   else if(S.live&&S.bit.length>5&&kbps<S.vbit*0.5)msg='Bitrate caiu bastante. Pode ser a internet oscilando.';
   a.textContent=msg;a.classList.toggle('show',!!msg);
@@ -985,10 +1025,11 @@ renderPrem();
 
 
 /* ================= EXTRAS v1.1 ================= */
-const OPTS=Object.assign({hk:true,rescue:true,micw:true,vclip:true,obsauto:true,obshide:true,obsclose:true},JSON.parse(localStorage.getItem('allx-opts')||'{}'));
+const OPTS=Object.assign({hk:true,rescue:true,micw:true,vclip:true,obsauto:true,obshide:true,obsclose:true,obsadmin:false,agpre:true,login:false,perfauto:true},JSON.parse(localStorage.getItem('allx-opts')||'{}'));
 function saveOpts(){localStorage.setItem('allx-opts',JSON.stringify(OPTS))}
 function drawOpts(){document.querySelectorAll('[data-opt]').forEach(b=>{b.classList.toggle('on',!!OPTS[b.dataset.opt]);b.onclick=()=>{OPTS[b.dataset.opt]=!OPTS[b.dataset.opt];saveOpts();drawOpts();applyOpts(b.dataset.opt)}})}
 async function applyOpts(which){
+  if(window.allx&&allx.loginItem&&which==='login'){const r=await allx.loginItem(OPTS.login);toast(r?'O ALL.x vai iniciar com o Windows, escondido na bandeja':'Não inicia mais com o Windows')}
   if(window.allx&&(!which||which==='hk')){const r=await window.allx.hotkeys(OPTS.hk);if(which==='hk')toast(OPTS.hk?`Atalhos globais ligados: Ctrl+Alt+tecla (${r.n} teclas)`:'Atalhos globais desligados')}
 }
 drawOpts();applyOpts();
@@ -1110,12 +1151,13 @@ enterDemo();
 /* ---- OBS junto ---- */
 const obsCustom=()=>localStorage.getItem('allx-obs-path')||'';
 function drawObsPath(){$('obsPathTx').textContent='Caminho do OBS: '+(obsCustom()||'automático')}
-async function obsOpen(){const r=await allx.obsLaunch({hide:OPTS.obshide,close:OPTS.obsclose,custom:obsCustom()});
+async function obsOpen(){const r=await allx.obsLaunch({admin:OPTS.obsadmin,hide:OPTS.obshide,close:OPTS.obsclose,custom:obsCustom()});
   if(!r.ok){if(r.why==='notfound'){toast('Não achei o OBS. Instale em obsproject.com ou escolha o caminho em ⚙ → Extras.');}else toast('Não deu pra abrir o OBS: '+r.why);autoConnect(true);return}
   if(r.ws){const c=cfg();if(!c.host||c.host==='localhost'){localStorage.setItem('allx-obs',JSON.stringify({host:'localhost',port:r.ws.port,pass:r.ws.pass}))}}
   OBS.off=false;localStorage.removeItem('allx-obs-off');setStatus('wait',r.already?'Conectando…':'Iniciando o OBS…');
   clearTimeout(OBS._rt);OBS._rt=setTimeout(()=>autoConnect(true),r.already?200:4000)}
 async function obsBoot(){
+  if(window.allx&&allx.startHidden&&await allx.startHidden()){OBS.off=true;setStatus('','Esperando a live');enterDemo();return}
   if(!(window.allx&&allx.obsStatus)||!OPTS.obsauto||OBS.off){autoConnect(true);return}
   let st;try{st=await allx.obsStatus(obsCustom())}catch(e){autoConnect(true);return}
   if(st.running||!st.path){autoConnect(true);return}
@@ -1128,6 +1170,102 @@ if(window.allx&&allx.obsPick){$('obsPathBtn').onclick=async()=>{const p=await al
   $('oOpen').onclick=()=>{$('veil').classList.remove('open');obsOpen()}}
 else{$('obsPathBtn').style.display='none'}
 drawObsPath();
+/* ---- agendar live ---- */
+const DAYN=['D','S','T','Q','Q','S','S'];let agD={days:[],auto:5};
+const sched=()=>JSON.parse(localStorage.getItem('allx-sched')||'null');
+function nextAt(sc,from=Date.now()){if(!sc)return null;const [h,mi]=sc.time.split(':').map(Number);
+  if(!sc.days.length){const t=new Date(sc.date+'T'+sc.time).getTime();return t>from-60e3?t:null}
+  for(let i=0;i<8;i++){const d=new Date(from);d.setDate(d.getDate()+i);d.setHours(h,mi,0,0);if(sc.days.includes(d.getDay())&&d.getTime()>from-60e3)return d.getTime()}return null}
+const fmtWhen=t=>{const d=new Date(t);return d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'numeric'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function drawAg(){$('agDays').innerHTML=DAYN.map((n,i)=>`<button data-d="${i}" class="${agD.days.includes(i)?'on':''}">${n}</button>`).join('');
+  $('agDays').querySelectorAll('button').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;agD.days=agD.days.includes(d)?agD.days.filter(x=>x!==d):[...agD.days,d];drawAg()});
+  $('agAuto').innerHTML=[[0,'Não, só avisar'],[3,'3 min'],[5,'5 min'],[10,'10 min']].map(([v,t])=>`<button data-a="${v}" class="${agD.auto===v?'on':''}">${t}</button>`).join('');
+  $('agAuto').querySelectorAll('button').forEach(b=>b.onclick=()=>{agD.auto=+b.dataset.a;drawAg()});
+  $('agDate').disabled=!!agD.days.length;$('agDate').style.opacity=agD.days.length?.45:1;
+  const t=nextAt({date:$('agDate').value,time:$('agTime').value||'20:00',days:agD.days});
+  $('agNext').textContent=t?'Próxima live: '+fmtWhen(t)+(agD.auto?` · começa sozinha com ${agD.auto} min de contagem`:' · o ALL.x avisa na hora'):'Escolha um dia e hora no futuro.'}
+function openAg(){const sc=sched();agD={days:sc?.days||[],auto:sc?sc.auto:5};const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+  $('agDate').value=sc?.date||d.toISOString().slice(0,10);$('agTime').value=sc?.time||'20:00';$('agDel').style.display=sc?'':'none';drawAg();$('vAg').classList.add('open')}
+['agDate','agTime'].forEach(i=>$(i).oninput=drawAg);
+$('btnSched').onclick=openAg;$('agChip').onclick=openAg;$('agX').onclick=$('agCancel').onclick=()=>$('vAg').classList.remove('open');
+$('agOk').onclick=()=>{const sc={date:$('agDate').value,time:$('agTime').value||'20:00',days:agD.days,auto:agD.auto,done:0};
+  const t=nextAt(sc);if(!t)return toast('Escolha um dia e hora no futuro.');localStorage.setItem('allx-sched',JSON.stringify(sc));$('vAg').classList.remove('open');agTick();toast('Live agendada: '+fmtWhen(t))};
+$('agDel').onclick=()=>{localStorage.removeItem('allx-sched');$('vAg').classList.remove('open');agTick();toast('Agendamento removido')};
+const agNote=(title,body)=>{try{window.allx&&allx.notify?allx.notify({title,body}):new Notification(title,{body})}catch(e){}};
+function agTick(){const sc=sched(),t=nextAt(sc),c=$('agChip');
+  if(!t||S.live){c.classList.remove('show');if(sc&&!t&&!sc.days.length)localStorage.removeItem('allx-sched');return}
+  const left=t-Date.now(),m=Math.ceil(left/60e3);c.textContent='📅 '+(m>=1440?Math.round(m/1440)+'d':m>=60?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'):m>0?m+' min':'agora');c.title='Live agendada: '+fmtWhen(t);c.classList.add('show');
+  const key=String(t);
+  if(OPTS.agpre&&left<=10*60e3&&sc.pre!==key){sc.pre=key;localStorage.setItem('allx-sched',JSON.stringify(sc));agNote('Live em 10 minutos','O ALL.x já está preparando o OBS.');
+    if(!OBS.ok&&window.allx&&allx.obsLaunch){OBS.off=false;obsOpen()}}
+  const startAt=t-(sc.auto||0)*60e3;
+  if(Date.now()>=startAt&&sc.fired!==key){sc.fired=key;localStorage.setItem('allx-sched',JSON.stringify(sc));window.allx&&allx.showWin&&allx.showWin();
+    if(sc.auto&&OBS.ok&&!S.live){goMin=sc.auto;$('goCount').click();agNote('Live começando','Contagem de '+sc.auto+' min no ar.')}
+    else agNote('Hora da live!',sc.auto&&!OBS.ok?'O OBS não conectou, então não comecei sozinho. Abra o ALL.x.':'Bora? Abra o ALL.x e aperte Live.')}}
+setInterval(agTick,15e3);setTimeout(agTick,1500);
+
+/* ---- câmera por cena ---- */
+const CAMP=[['br','↘ Canto'],['bl','↙ Canto'],['tr','↗ Canto'],['tl','↖ Canto'],['big','Grande'],['full','Tela cheia'],['off','Sem câmera']];
+let camC=JSON.parse(localStorage.getItem('allx-cam')||'{"src":"","sc":{}}');
+const camSug=n=>/jogo|game|play/i.test(n)?{p:'br',z:'M'}:/conversa|chat|papo|talk/i.test(n)?{p:'big',z:'G'}:/in[ií]cio|come[cç]|start|intervalo|break|pausa|encerr|fim|end/i.test(n)?{p:'off',z:'M'}:{p:'br',z:'M'};
+function camRect(c,W,H){const z={P:.2,M:.27,G:.34}[c.z||'M'],m=Math.round(W*.02);let w=Math.round(W*z),h=Math.round(w*9/16);
+  if(c.p==='full')return[0,0,W,H];if(c.p==='big'){w=Math.round(W*.66);h=Math.round(w*9/16);return[Math.round((W-w)/2),Math.round((H-h)/2),w,h]}
+  return[c.p[1]==='l'?m:W-w-m,c.p[0]==='t'?m:H-h-m,w,h]}
+async function openCam(){let cams=['Webcam'];
+  if(!S.demo&&OBS.ok){try{const r=await OBS.call('GetInputList');cams=r.inputs.filter(i=>/dshow|av_capture|v4l2|camera/i.test(i.inputKind)).map(i=>i.inputName)}catch(e){}}
+  if(!cams.length){toast('Não achei câmera no OBS. Adicione um "Dispositivo de captura de vídeo" primeiro.');return}
+  if(!cams.includes(camC.src))camC.src=cams[0];
+  $('camSrc').innerHTML=cams.map(c=>`<option ${c===camC.src?'selected':''}>${c.replace(/</g,'&lt;')}</option>`).join('');$('camSrc').onchange=()=>camC.src=$('camSrc').value;
+  S.scenes.forEach(n=>{if(!camC.sc[n])camC.sc[n]=camSug(n)});drawCam();$('vCam').classList.add('open')}
+function drawCam(){$('camList').innerHTML=S.scenes.map((n,i)=>{const c=camC.sc[n]||camSug(n),r=c.p==='off'?null:camRect(c,112,63);
+  return `<div class="camrow"><div class="cv">${r?`<i style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px"></i>`:''}</div><div class="cn"><b>${n.replace(/</g,'&lt;')}</b>
+  <div class="opt">${CAMP.map(([k,t])=>`<button data-i="${i}" data-p="${k}" class="${c.p===k?'on':''}">${t}</button>`).join('')}${/^[tb][lr]$/.test(c.p)?'<span style="width:8px"></span>'+['P','M','G'].map(z=>`<button data-i="${i}" data-z="${z}" class="${(c.z||'M')===z?'on':''}">${z}</button>`).join(''):''}</div></div></div>`}).join('');
+  $('camList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=S.scenes[+b.dataset.i],c=camC.sc[n]=Object.assign({},camC.sc[n]||camSug(n));if(b.dataset.p)c.p=b.dataset.p;if(b.dataset.z)c.z=b.dataset.z;drawCam()})}
+$('btnCam').onclick=openCam;$('camX').onclick=$('camCancel').onclick=()=>$('vCam').classList.remove('open');
+$('camSug').onclick=()=>{S.scenes.forEach(n=>camC.sc[n]=camSug(n));drawCam()};
+$('camOk').onclick=async()=>{localStorage.setItem('allx-cam',JSON.stringify(camC));
+  if(S.demo||!OBS.ok){$('vCam').classList.remove('open');toast('Enquadramento salvo. Aplico no OBS quando ele conectar.');S.camPending=true;return}
+  try{await applyCam();$('vCam').classList.remove('open');toast('Câmera enquadrada em '+S.scenes.length+' cenas ✓')}catch(e){toast('Não deu: '+e.message)}};
+async function applyCam(){const v=await OBS.call('GetVideoSettings'),W=v.baseWidth,H=v.baseHeight,src=camC.src;
+  for(const n of S.scenes){const c=camC.sc[n];if(!c)continue;let id=null;
+    try{id=(await OBS.call('GetSceneItemId',{sceneName:n,sourceName:src})).sceneItemId}catch(e){}
+    if(c.p==='off'){if(id!=null)await OBS.call('SetSceneItemEnabled',{sceneName:n,sceneItemId:id,sceneItemEnabled:false});continue}
+    if(id==null)id=(await OBS.call('CreateSceneItem',{sceneName:n,sourceName:src,sceneItemEnabled:true})).sceneItemId;
+    const [x,y,w,h]=camRect(c,W,H);
+    await OBS.call('SetSceneItemTransform',{sceneName:n,sceneItemId:id,sceneItemTransform:{positionX:x,positionY:y,alignment:5,boundsType:c.p==='full'?'OBS_BOUNDS_SCALE_OUTER':'OBS_BOUNDS_SCALE_INNER',boundsAlignment:0,boundsWidth:w,boundsHeight:h,cropLeft:0,cropRight:0,cropTop:0,cropBottom:0}});
+    await OBS.call('SetSceneItemEnabled',{sceneName:n,sceneItemId:id,sceneItemEnabled:true});
+    try{const l=await OBS.call('GetSceneItemList',{sceneName:n});await OBS.call('SetSceneItemIndex',{sceneName:n,sceneItemId:id,sceneItemIndex:l.sceneItems.length-1})}catch(e){}}
+  S.camPending=false}
+
+/* ---- modo desempenho ---- */
+const SMOOTH={twitch:[720,60,4500],kick:[1080,60,6000],youtube:[1080,60,8000],tiktok:[1080,30,4500],facebook:[720,60,4500],custom:[1080,60,6000]};
+const PF={hist:[],last:null};
+function perfSample(st,ss){if(!st)return;const cur={rT:st.renderTotalFrames,rS:st.renderSkippedFrames,eT:st.outputTotalFrames,eS:st.outputSkippedFrames,nT:ss&&ss.outputActive?ss.outputTotalFrames:0,nS:ss&&ss.outputActive?ss.outputSkippedFrames:0,cong:ss&&ss.outputCongestion||0};
+  if(PF.last){const d=(a,b)=>Math.max(0,cur[a]-PF.last[a]),pc=(s,t)=>d(t)?d(s)/d(t)*100:0;PF.hist.push({r:pc('rS','rT'),e:pc('eS','eT'),n:pc('nS','nT'),c:cur.cong});if(PF.hist.length>15)PF.hist.shift()}PF.last=cur}
+function perfDiag(){const h=PF.hist;if(h.length<3)return null;const avg=k=>h.reduce((a,x)=>a+x[k],0)/h.length;
+  const r=avg('r'),e=avg('e'),n=avg('n'),c=avg('c');
+  if(n>1||c>.4)return{k:'net',t:'A internet de quem transmite não está dando conta (perdendo '+n.toFixed(1).replace('.',',')+'% dos quadros). Baixe o bitrate no Modo desempenho.'};
+  if(r>2)return{k:'gpu',t:'O jogo está usando a placa toda e o OBS pula quadros. Limite o FPS do jogo e ligue "OBS como administrador".'};
+  if(e>2)return{k:'enc',t:'O codificador não dá conta. No OBS, use a placa de vídeo (NVENC/AMD/QSV) em vez de x264, ou baixe pra 30 fps.'};
+  return null}
+async function perfAuto(){if(!OPTS.perfauto||!S.live||S.demo||!OBS.ok)return;const d=perfDiag();if(!d||d.k!=='net')return;
+  if(PF.lowered&&Date.now()-PF.lowered<60e3)return;const nb=Math.max(2500,Math.round(S.vbit*.8/500)*500);if(nb>=S.vbit)return;
+  try{await OBS.call('SetProfileParameter',{parameterCategory:'SimpleOutput',parameterName:'VBitrate',parameterValue:String(nb)});PF.lowered=Date.now();S.vbit=nb;renderQuality();toast('Internet instável: bitrate ajustado pra '+nb.toLocaleString('pt-BR')+' kbps (vale na próxima live)')}catch(e){}}
+function openPerf(){const p=plat(),P=p&&PLAT[p.id],sm=SMOOTH[p?.id||'custom'];
+  const items=[['dyn',true,'Bitrate automático','Se a internet oscilar, o OBS baixa a qualidade na hora em vez de travar pra quem assiste.'],
+   ['q',true,'Qualidade leve pra quem assiste',`${sm[0]}p ${sm[1]}fps a ${sm[2].toLocaleString('pt-BR')} kbps${P?' na '+P.name:''}. Quem tem internet fraca assiste sem engasgar.`],
+   ['adm',!OPTS.obsadmin,'OBS como administrador','Dá prioridade pro OBS na placa de vídeo. Evita pular quadro com jogo pesado (vale ao abrir o OBS pelo ALL.x).'],
+   ['auto',OPTS.perfauto,'Ajuste automático durante a live','Se a internet perder quadros, o ALL.x baixa o bitrate e avisa.']];
+  $('pfList').innerHTML=items.map(([k,on,t,d])=>`<label class="pfi"><input type="checkbox" data-k="${k}" ${on?'checked':''}><span><b>${t}</b><small>${d}</small></span></label>`).join('');
+  const d=perfDiag();$('pfDiag').textContent=d?'Agora: '+d.t:'Agora: tudo certo com a live. Se travar, abra aqui de novo pra ver o motivo.';$('vPerf').classList.add('open')}
+$('btnPerf').onclick=openPerf;$('pfX').onclick=$('pfCancel').onclick=()=>$('vPerf').classList.remove('open');
+$('pfOk').onclick=async()=>{const on=k=>$('pfList').querySelector(`[data-k="${k}"]`).checked,p=plat(),sm=SMOOTH[p?.id||'custom'],done=[];
+  if(on('q')&&S.live&&!S.demo)return toast('Encerre a live pra trocar a qualidade.');
+  if(on('dyn')&&OBS.ok&&!S.demo){try{await OBS.call('SetProfileParameter',{parameterCategory:'Output',parameterName:'DynamicBitrate',parameterValue:'true'});done.push('bitrate automático')}catch(e){}}
+  if(on('q')){await applyQuality(sm[0],sm[1],sm[2],true);done.push(sm[0]+'p'+sm[1])}
+  OPTS.obsadmin=on('adm')||OPTS.obsadmin;OPTS.perfauto=on('auto');saveOpts();drawOpts();if(on('adm'))done.push('OBS como admin');
+  $('vPerf').classList.remove('open');toast('Modo desempenho ✓ '+done.join(', '))};
+
 obsBoot();
 
 </script>
