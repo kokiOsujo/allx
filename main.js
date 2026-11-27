@@ -134,7 +134,11 @@ function setupUpdater() {
 
 /* ---------- janela ---------- */
 function create() {
+  const splash = new BrowserWindow({ width: 520, height: 380, frame: false, transparent: true, resizable: false, movable: true, alwaysOnTop: true, skipTaskbar: false, center: true, show: true, backgroundColor: '#00000000', icon: path.join(__dirname, 'src', 'icon.png'), webPreferences: { contextIsolation: true } });
+  splash.loadFile(path.join(__dirname, 'src', 'splash.html'));
+  const t0 = Date.now();
   win = new BrowserWindow({
+    show: false,
     width: 1440, height: 900, minWidth: 980, minHeight: 640,
     title: 'ALL.x', backgroundColor: '#F6F3EE', autoHideMenuBar: true,
     icon: path.join(__dirname, 'src', 'icon.png'),
@@ -149,6 +153,13 @@ function create() {
     shell.openExternal(url); return { action: 'deny' };
   });
   win.webContents.on('did-finish-load', () => { LP.cfg = loadCfg(); lpStart(); });
+  win.once('ready-to-show', () => {
+    const wait = Math.max(0, 3700 - (Date.now() - t0));
+    setTimeout(() => {
+      if (!splash.isDestroyed()) splash.webContents.executeJavaScript('window.splashDone && splashDone()').catch(() => {});
+      setTimeout(() => { win.show(); win.focus(); if (!splash.isDestroyed()) splash.close(); }, 800);
+    }, wait);
+  });
 }
 app.whenReady().then(() => { startOverlayServer(); create(); setupUpdater(); });
 app.on('window-all-closed', () => app.quit());
