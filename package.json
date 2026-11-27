@@ -49,6 +49,12 @@
       {
         "provider": "github",
         "owner": "kokiOsujo",
+        "repo": "allx-app",
+        "releaseType": "release"
+      },
+      {
+        "provider": "github",
+        "owner": "kokiOsujo",
         "repo": "allx",
         "releaseType": "release"
       }

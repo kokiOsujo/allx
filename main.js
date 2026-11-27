@@ -121,8 +121,25 @@ function checkKey(key) {
     if (!crypto.verify(null, payload, PUB, b64u(m[2]))) return { ok: false, why: 'Essa key não é válida.' };
     const p = JSON.parse(payload.toString());
     if (p.e && Date.now() > p.e) return { ok: false, why: 'Essa key já expirou.' };
-    return { ok: true, name: p.n || '', features: p.f || [], expires: p.e || 0 };
+    if (p.i && REVOKED.has(String(p.i))) return { ok: false, why: 'Essa key foi removida pelo criador.' };
+    return { ok: true, name: p.n || '', features: p.f || [], expires: p.e || 0, id: p.i || 0 };
   } catch (e) { return { ok: false, why: 'Essa key não é válida.' }; }
+}
+/* keys removidas: lista pública no repositório de downloads */
+const REV_URL = 'https://raw.githubusercontent.com/kokiOsujo/allx-app/main/revoked.json';
+const revFile = () => path.join(app.getPath('userData'), 'revoked.json');
+let REVOKED = new Set();
+function loadRevoked() { try { REVOKED = new Set((JSON.parse(fs.readFileSync(revFile(), 'utf8')).revoked || []).map(String)); } catch (e) {} }
+async function syncRevoked() {
+  try {
+    const r = await fetch(REV_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json(); if (!Array.isArray(j.revoked)) return;
+    const before = premiumState().ok;
+    fs.writeFileSync(revFile(), JSON.stringify({ revoked: j.revoked }));
+    REVOKED = new Set(j.revoked.map(String));
+    if (before && !premiumState().ok && win) win.webContents.send('premium:changed', premiumState());
+  } catch (e) {}
 }
 function premiumState() { try { const k = fs.readFileSync(licFile(), 'utf8'); const r = checkKey(k); return r.ok ? r : { ok: false }; } catch (e) { return { ok: false }; } }
 ipcMain.handle('premium:get', () => premiumState());
@@ -260,5 +277,5 @@ function create() {
     }, wait);
   });
 }
-app.whenReady().then(() => { startOverlayServer(); create(); setupUpdater(); });
+app.whenReady().then(() => { loadRevoked(); startOverlayServer(); create(); setupUpdater(); setTimeout(syncRevoked, 8000); setInterval(syncRevoked, 3 * 3600e3); });
 app.on('window-all-closed', () => app.quit());

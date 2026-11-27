@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('allx', {
   testAlert: (m) => ipcRenderer.invoke('alert:test', m),
   overlayUrl: () => ipcRenderer.invoke('overlay:url'),
   premiumGet: () => ipcRenderer.invoke('premium:get'),
+  onPremiumChanged: (cb) => ipcRenderer.on('premium:changed', (e, r) => cb(r)),
   premiumActivate: (k) => ipcRenderer.invoke('premium:activate', k),
   premiumRemove: () => ipcRenderer.invoke('premium:remove'),
   version: () => ipcRenderer.invoke('app:version'),

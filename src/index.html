@@ -788,6 +788,7 @@ $('prUpd').onclick=async()=>{if(!window.allx)return;$('prUpd').textContent='Proc
 function applyLocks(){document.querySelectorAll('.pixacts .sbtn').forEach(b=>b.classList.toggle('locked',!has('pix')));if($('vQ').classList.contains('open'))drawQ()}
 ['pixTest','pixObs','pixCfg'].forEach(id=>{const b=$(id),fn=b.onclick;b.onclick=e=>{if(gate('pix'))fn(e)}});
 if(window.allx){window.allx.premiumGet().then(r=>{PREM=r;renderPrem();applyLocks()});
+  window.allx.onPremiumChanged&&window.allx.onPremiumChanged(r=>{PREM=r;renderPrem();applyLocks();toast('Sua key Premium foi removida.')});
   window.allx.on('update:status',u=>{const bar=$('updBar');
     if(u.state==='ready'){$('updTx').innerHTML=`<b>Nova atualização!</b> ALL.x ${esc(u.version)} está pronta.`;$('updGo').style.display='';bar.classList.add('show')}
     else if(u.state==='downloading'){$('updTx').innerHTML=`Baixando a atualização ${esc(u.version)}…`;$('updGo').style.display='none';bar.classList.add('show')}
