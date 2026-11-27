@@ -153,6 +153,36 @@ hr.sep{border:0;border-top:1px solid var(--line)}
 .sbtn:active{transform:scale(.96)}
 .sbtn.ghost{background:var(--chip);color:var(--text)}
 .modal.wide{width:min(620px,94vw)}
+.modal.info{width:min(640px,94vw);padding:24px 26px 20px}
+.info .ihead{display:flex;align-items:flex-start;gap:12px}.info .ihead>div{flex:1}.info .ihead p{margin-bottom:6px}
+.info .ix{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer;font-size:14px}
+.info .ix:hover{color:var(--text)}
+.info .isec{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:10px 0 8px}
+.info .ichips{display:flex;gap:8px;flex-wrap:wrap}
+.info .ichips button{height:32px;padding:0 14px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--text);font:600 13px inherit;cursor:pointer}
+.info .ichips button.on{background:var(--coral);border:1px solid transparent;color:#fff}
+.info .ichips button.new{color:var(--muted)}
+.info .ifield{margin-top:14px}
+.info .ilab{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600;margin-bottom:6px}
+.info .icnt{font-weight:500;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.info .icnt.warn{color:var(--coral)}
+.info .iwrap{position:relative}.info .iwrap input{padding-right:46px}
+.info textarea{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:10px 46px 10px 14px;font:inherit;resize:vertical;min-height:96px;line-height:1.45}
+.info input:focus,.info textarea:focus{outline:none;border-color:var(--coral);box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 18%,transparent)}
+.info .icp{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:9px;border:none;background:transparent;color:var(--muted);font-size:17px;cursor:pointer}
+.info .icp.top{top:6px;transform:none}.info .icp:hover{background:var(--line);color:var(--text)}
+.info .ibar{height:3px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.info .ibar i{display:block;height:100%;width:0;background:var(--coral);transition:width .15s}
+.info .igrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.info .igrid .ifield{margin-top:14px}
+.info .itags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.info .itags span{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--chip)}
+.info .ibtn{height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:600 14px inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:transform .08s,background .15s}
+.info .ibtn:hover{border-color:var(--muted)}.info .ibtn:active{transform:scale(.97)}
+.info .iact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.info .ibtn.accent{border-color:var(--coral);color:var(--coral)}
+.info .ifoot{display:flex;gap:8px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.info .ibtn.ghost{background:transparent}.info .ibtn.danger{width:42px;padding:0}.info .ibtn.danger:hover{border-color:#e5484d;background:color-mix(in srgb,#e5484d 12%,transparent)}
+.info .ibtn.primary{background:var(--coral);color:#fff;border-color:transparent;padding:0 22px}
+@media (max-width:560px){.info .igrid,.info .iact{grid-template-columns:1fr}}
+
 .opt{display:flex;flex-wrap:wrap;gap:8px}
 .opt button{padding:10px 16px;border-radius:14px;background:var(--chip);font-weight:600;font-size:14px;transition:transform .12s}
 .opt button:active{transform:scale(.96)}
@@ -302,16 +332,29 @@ hr.sep{border:0;border-top:1px solid var(--line)}
   <label>Nome do canal <span style="font-weight:400;color:var(--muted)">(pro botão de chat)</span></label><input id="pChan" placeholder="ex.: meucanal">
   <div class="acts"><button class="pill" id="pCancel">Fechar</button><button class="pill live" id="pOk">Conectar canal</button></div>
 </div></div>
-<div class="veil" id="vI"><div class="modal wide">
-  <h2>Dados da live</h2>
-  <p>Título, descrição, categoria e tags num lugar só. Salve modelos pra reusar e copie pra plataforma com um clique.</p>
-  <label>Modelos salvos</label><div class="opt" id="iPresets"></div>
-  <label>Título <span id="iCnt" style="font-weight:400;color:var(--muted)"></span></label><input id="iTitle" maxlength="140" placeholder="ex.: RANQUEADA ATÉ O MESTRE 🔥 !pix">
-  <label>Categoria / jogo</label><input id="iCat" placeholder="ex.: Valorant">
-  <label>Tags <span style="font-weight:400;color:var(--muted)">(separe por vírgula)</span></label><input id="iTags" placeholder="ex.: pt-br, ranked, fps">
-  <label>Descrição</label><textarea id="iDesc" rows="5" placeholder="Redes, regras do chat, link do Pix..." style="width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:10px 14px;font:inherit;resize:vertical"></textarea>
-  <div class="acts" style="flex-wrap:wrap"><button class="pill" id="iCopyT">Copiar título</button><button class="pill" id="iCopyD">Copiar descrição</button><button class="pill" id="iCopyA">Copiar tudo</button><button class="pill" id="iOpen">Abrir painel</button></div>
-  <div class="acts"><button class="pill" id="iSave">Salvar como modelo</button><button class="pill" id="iDel">Apagar modelo</button><span style="flex:1"></span><button class="pill" id="iCancel">Fechar</button><button class="pill live" id="iOk">Salvar</button></div>
+<div class="veil" id="vI"><div class="modal wide info">
+  <div class="ihead"><div><h2>📝 Dados da live</h2><p>Preencha uma vez, salve como modelo e copie pra plataforma.</p></div><button class="ix" id="iX" title="Fechar">✕</button></div>
+  <div class="isec">Modelos</div><div class="opt ichips" id="iPresets"></div>
+  <div class="ifield"><div class="ilab"><span>Título</span><span id="iCnt" class="icnt"></span></div>
+    <div class="iwrap"><input id="iTitle" maxlength="140" placeholder="ex.: RANQUEADA ATÉ O MESTRE 🔥 !pix"><button class="icp" id="iCopyT" title="Copiar título">⧉</button></div>
+    <div class="ibar"><i id="iBar"></i></div></div>
+  <div class="igrid">
+    <div class="ifield"><div class="ilab"><span>Categoria / jogo</span></div><input id="iCat" placeholder="ex.: Valorant"></div>
+    <div class="ifield"><div class="ilab"><span>Tags</span><span class="icnt">separe por vírgula</span></div><input id="iTags" placeholder="ex.: pt-br, ranked, fps"><div class="itags" id="iTagv"></div></div>
+  </div>
+  <div class="ifield"><div class="ilab"><span>Descrição</span></div>
+    <div class="iwrap"><textarea id="iDesc" rows="4" placeholder="Redes, regras do chat, link do Pix..."></textarea><button class="icp top" id="iCopyD" title="Copiar descrição">⧉</button></div></div>
+  <div class="iact">
+    <button class="ibtn" id="iCopyA">⧉ Copiar tudo</button>
+    <button class="ibtn accent" id="iOpen">↗ Abrir painel</button>
+  </div>
+  <div class="ifoot">
+    <button class="ibtn ghost" id="iSave">💾 Salvar modelo</button>
+    <button class="ibtn ghost danger" id="iDel" title="Apagar modelo selecionado">🗑</button>
+    <span style="flex:1"></span>
+    <button class="ibtn ghost" id="iCancel">Fechar</button>
+    <button class="ibtn primary" id="iOk">Salvar</button>
+  </div>
 </div></div>
 <div class="veil" id="vX"><div class="modal">
   <h2>Pix pela LivePix</h2>
@@ -683,13 +726,13 @@ const info=()=>JSON.parse(localStorage.getItem('allx-info')||'{}');
 const presets=()=>JSON.parse(localStorage.getItem('allx-presets')||'[]');
 function readI(){return{title:$('iTitle').value.trim(),cat:$('iCat').value.trim(),tags:$('iTags').value.trim(),desc:$('iDesc').value}}
 function fillI(d){$('iTitle').value=d.title||'';$('iCat').value=d.cat||'';$('iTags').value=d.tags||'';$('iDesc').value=d.desc||'';cntI()}
-function cntI(){$('iCnt').textContent='('+$('iTitle').value.length+'/140)'}
+function cntI(){const n=$('iTitle').value.length;$('iCnt').textContent=n+'/140';$('iCnt').classList.toggle('warn',n>120);$('iBar').style.width=(n/1.4)+'%';$('iTagv').innerHTML=$('iTags').value.split(',').map(t=>t.trim()).filter(Boolean).slice(0,10).map(t=>'<span>#'+t.replace(/</g,'&lt;')+'</span>').join('')}
 let iSel=-1;
-function drawPresets(){const ps=presets();$('iPresets').innerHTML=ps.length?ps.map((x,i)=>`<button data-i="${i}" class="${i===iSel?'on':''}">${(x.name||x.title||'Modelo').replace(/</g,'&lt;').slice(0,28)}</button>`).join(''):'<span style="color:var(--muted);font-size:13px">Nenhum ainda. Preencha e toque em Salvar como modelo.</span>';
-  $('iPresets').querySelectorAll('button').forEach(b=>b.onclick=()=>{iSel=+b.dataset.i;fillI(presets()[iSel]);drawPresets()})}
-function openInfo(){iSel=-1;fillI(info());drawPresets();const p=plat();$('iOpen').textContent=p&&PLAT[p.id]?'Abrir painel da '+PLAT[p.id].name:'Abrir painel';$('vI').classList.add('open')}
+function drawPresets(){const ps=presets();$('iPresets').innerHTML=ps.length?ps.map((x,i)=>`<button data-i="${i}" class="${i===iSel?'on':''}">${(x.name||x.title||'Modelo').replace(/</g,'&lt;').slice(0,28)}</button>`).join(''):'<span style="color:var(--muted);font-size:13px">Nenhum ainda. Preencha e toque em 💾 Salvar modelo.</span>';if(ps.length)$('iPresets').insertAdjacentHTML('beforeend','<button data-i="-1" class="new">+ Novo</button>');
+  $('iPresets').querySelectorAll('button').forEach(b=>b.onclick=()=>{iSel=+b.dataset.i;fillI(iSel<0?{}:presets()[iSel]);drawPresets()})}
+function openInfo(){iSel=-1;fillI(info());drawPresets();const p=plat();$('iOpen').textContent=p&&PLAT[p.id]?'↗ Abrir painel da '+PLAT[p.id].name:'↗ Abrir painel';$('vI').classList.add('open')}
 async function copyTx(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast(msg)}}
-$('btnInfo').onclick=openInfo;$('iCancel').onclick=()=>$('vI').classList.remove('open');$('iTitle').oninput=cntI;
+$('btnInfo').onclick=openInfo;$('iCancel').onclick=()=>$('vI').classList.remove('open');$('iTitle').oninput=cntI;$('iTags').oninput=cntI;$('iX').onclick=()=>$('vI').classList.remove('open');
 $('iOk').onclick=()=>{localStorage.setItem('allx-info',JSON.stringify(readI()));$('vI').classList.remove('open');toast('Dados da live salvos ✓')};
 $('iCopyT').onclick=()=>{const d=readI();if(!d.title)return toast('Escreva o título primeiro.');copyTx(d.title,'Título copiado ✓')};
 $('iCopyD').onclick=()=>{const d=readI();if(!d.desc.trim())return toast('Escreva a descrição primeiro.');copyTx(d.desc,'Descrição copiada ✓')};
