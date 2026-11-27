@@ -1,4 +1,6 @@
-const { app, BrowserWindow, Menu, shell, ipcMain, safeStorage } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain, safeStorage, globalShortcut, Notification } = require('electron');
+const os = require('os');
+const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -9,20 +11,25 @@ try { autoUpdater = require('electron-updater').autoUpdater; } catch (e) {}
 const PORT = 4466;
 let win = null;
 const sseClients = new Set();
+const chans = { pix: new Set(), count: new Set(), goal: new Set() };
+const lastState = {};
 
 /* ---------- servidor local do alerta (vira Fonte de Navegador no OBS) ---------- */
 function startOverlayServer() {
   const srv = http.createServer((req, res) => {
     const url = req.url.split('?')[0];
-    if (url === '/events') {
+    if (url === '/events' || url.startsWith('/events/')) {
+      const ch = url.split('/')[2] || 'pix';
+      const set = chans[ch] || chans.pix;
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'Access-Control-Allow-Origin': '*' });
       res.write(': ok\n\n');
-      sseClients.add(res);
+      if (ch !== 'pix' && lastState[ch]) res.write('data: ' + JSON.stringify(lastState[ch]) + '\n\n');
+      set.add(res); if (ch === 'pix') sseClients.add(res);
       const ping = setInterval(() => res.write(': ping\n\n'), 20000);
-      req.on('close', () => { clearInterval(ping); sseClients.delete(res); });
+      req.on('close', () => { clearInterval(ping); set.delete(res); sseClients.delete(res); });
       return;
     }
-    const files = { '/alerta': ['alerta.html', 'text/html; charset=utf-8'], '/frame.webp': ['frame.webp', 'image/webp'] };
+    const files = { '/alerta': ['alerta.html', 'text/html; charset=utf-8'], '/frame.webp': ['frame.webp', 'image/webp'], '/contagem': ['contagem.html', 'text/html; charset=utf-8'], '/meta': ['meta.html', 'text/html; charset=utf-8'] };
     const f = files[url];
     if (!f) { res.writeHead(404); return res.end('ALL.x'); }
     res.writeHead(200, { 'Content-Type': f[1], 'Cache-Control': 'no-cache' });
@@ -31,6 +38,12 @@ function startOverlayServer() {
   srv.on('error', (e) => console.error('overlay server', e.message));
   srv.listen(PORT, '127.0.0.1');
 }
+function pushCh(ch, m) {
+  lastState[ch] = m;
+  const data = 'data: ' + JSON.stringify(m) + '\n\n';
+  for (const c of chans[ch] || []) { try { c.write(data); } catch (e) {} }
+}
+ipcMain.handle('overlay:push', (e, ch, m) => { pushCh(ch, m); return (chans[ch] || new Set()).size; });
 function pushAlert(m) {
   const data = 'data: ' + JSON.stringify(m) + '\n\n';
   for (const c of sseClients) { try { c.write(data); } catch (e) {} }
@@ -131,6 +144,78 @@ function setupUpdater() {
   const check = () => autoUpdater.checkForUpdates().catch(() => {});
   setTimeout(check, 5000); setInterval(check, 30 * 60 * 1000);
 }
+
+/* ---------- Atalhos globais (funcionam com o jogo aberto) ---------- */
+const HK = ['M', 'C', 'B', 'R', 'K', 'S', 'P', 'F', 'L', 'G', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+ipcMain.handle('hotkeys:set', (e, on) => {
+  globalShortcut.unregisterAll();
+  if (!on) return { ok: true, n: 0 };
+  let n = 0, fail = [];
+  for (const k of HK) {
+    try { const ok = globalShortcut.register('Control+Alt+' + k, () => win && win.webContents.send('hotkey', k)); if (ok) n++; else fail.push(k); } catch (err) { fail.push(k); }
+  }
+  return { ok: true, n, fail };
+});
+app.on('will-quit', () => globalShortcut.unregisterAll());
+
+/* ---------- Notificação do Windows ---------- */
+ipcMain.handle('notify', (e, o) => {
+  if (!Notification.isSupported()) return false;
+  const n = new Notification({ title: o.title || 'ALL.x', body: o.body || '', silent: !!o.silent, icon: path.join(__dirname, 'src', 'icon.png') });
+  if (o.open) n.on('click', () => shell.showItemInFolder(o.open));
+  n.show(); return true;
+});
+ipcMain.handle('shell:show', (e, p) => { if (p) shell.showItemInFolder(p); });
+
+/* ---------- Clipe vertical (TikTok / Shorts / Reels) ---------- */
+function ffmpegPath() {
+  try { return require('ffmpeg-static').replace('app.asar', 'app.asar.unpacked'); } catch (e) { return null; }
+}
+ipcMain.handle('clip:vertical', (e, input) => new Promise((resolve) => {
+  const ff = ffmpegPath();
+  if (!ff || !input || !fs.existsSync(input)) return resolve({ ok: false, why: 'arquivo do replay não encontrado' });
+  const out = input.replace(/\.[^.\\/]+$/, '') + '_vertical.mp4';
+  const vf = '[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=24:6,eq=brightness=-0.08[bg];[0:v]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,format=yuv420p[v]';
+  const p = spawn(ff, ['-y', '-i', input, '-filter_complex', vf, '-map', '[v]', '-map', '0:a?', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out], { windowsHide: true });
+  let err = '';
+  p.stderr.on('data', (d) => { err = (err + d).slice(-400); });
+  p.on('error', (x) => resolve({ ok: false, why: x.message }));
+  p.on('close', (code) => resolve(code === 0 ? { ok: true, out } : { ok: false, why: 'ffmpeg ' + code }));
+}));
+
+/* ---------- Controle pelo celular (Wi-Fi) ---------- */
+let remote = { srv: null, token: null, state: {}, pending: new Map() };
+function lanIP() {
+  for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) if (a.family === 'IPv4' && !a.internal && !/^169\./.test(a.address)) return a.address;
+  return '127.0.0.1';
+}
+const RPORT = 4467;
+ipcMain.handle('remote:state', (e, st) => { remote.state = st; });
+ipcMain.handle('remote:start', async () => {
+  if (!remote.token) remote.token = crypto.randomBytes(4).toString('hex');
+  if (!remote.srv) {
+    remote.srv = http.createServer((req, res) => {
+      const u = new URL(req.url, 'http://x');
+      if (u.searchParams.get('t') !== remote.token) { res.writeHead(403); return res.end('ALL.x: link inválido'); }
+      if (u.pathname === '/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return fs.createReadStream(path.join(__dirname, 'src', 'controle.html')).pipe(res); }
+      if (u.pathname === '/icon.png') { res.writeHead(200, { 'Content-Type': 'image/png' }); return fs.createReadStream(path.join(__dirname, 'src', 'icon.png')).pipe(res); }
+      if (u.pathname === '/api/state') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(remote.state)); }
+      if (u.pathname === '/api/act' && req.method === 'POST') {
+        let b = ''; req.on('data', (d) => { b += d; if (b.length > 2000) req.destroy(); });
+        req.on('end', () => { try { const a = JSON.parse(b).a; win && win.webContents.send('remote:act', String(a)); } catch (x) {} res.writeHead(200, { 'Content-Type': 'application/json' }); res.end('{"ok":true}'); });
+        return;
+      }
+      res.writeHead(404); res.end();
+    });
+    remote.srv.on('error', () => {});
+    remote.srv.listen(RPORT, '0.0.0.0');
+  }
+  const url = `http://${lanIP()}:${RPORT}/?t=${remote.token}`;
+  let qr = '';
+  try { qr = await require('qrcode').toDataURL(url, { margin: 1, width: 360, color: { dark: '#1C1E22', light: '#FFFFFF' } }); } catch (e) {}
+  return { url, qr };
+});
+ipcMain.handle('remote:stop', () => { if (remote.srv) { remote.srv.close(); remote.srv = null; } remote.token = null; return true; });
 
 /* ---------- janela ---------- */
 function create() {

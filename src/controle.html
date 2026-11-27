@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1C1E22"><title>ALL.x Controle</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#1C1E22;color:#EDE9E1;font-family:Inter,"Segoe UI",system-ui,sans-serif;padding:16px 14px 30px;user-select:none}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}.top img{width:38px;height:38px;border-radius:10px}
+.top b{font-size:18px}.st{margin-left:auto;font-size:13px;color:#9a9ea6;display:flex;align-items:center;gap:6px}
+.st i{width:9px;height:9px;border-radius:50%;background:#666}.st.ok i{background:#6FCF8E}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.big{height:64px;border:0;border-radius:18px;font-weight:800;font-size:16px;letter-spacing:.5px;color:#fff;background:#2C3036;transition:transform .1s}
+.big:active,.k:active,.sc:active{transform:scale(.95)}
+.big.live{background:#EF8F7A}.big.live.on{background:#D9534F}.big.rec.on{background:#B05B7A}
+.timer{text-align:center;font-variant-numeric:tabular-nums;font-size:14px;color:#9a9ea6;margin:-6px 0 14px}
+h3{margin:4px 2px 10px;font-size:13px;letter-spacing:1.5px;color:#8C9198;text-transform:uppercase}
+.sc{display:block;width:100%;height:52px;border:0;border-radius:15px;background:#2A2D33;color:#EDE9E1;font-size:15px;font-weight:600;margin-bottom:8px;text-align:left;padding:0 16px}
+.sc.on{background:#C6C4F7;color:#1C1E22}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.k{aspect-ratio:1;border:0;border-radius:18px;font-size:12px;font-weight:700;color:#1C1E22;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.k span{font-size:20px}.k.on{outline:3px solid #fff;outline-offset:-3px}
+.warn{display:none;background:#EF8F7A;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700;margin-bottom:12px}
+</style></head><body>
+<div class="top"><img src="icon.png" id="ico" alt=""><b>ALL.x</b><div class="st" id="st"><i></i><span>conectando…</span></div></div>
+<div class="warn" id="w"></div>
+<div class="row"><button class="big live" id="live">INICIAR LIVE</button><button class="big rec" id="rec">GRAVAR</button></div>
+<div class="timer" id="tm"></div>
+<h3>Cenas</h3><div id="scs"></div>
+<h3 style="margin-top:16px">Atalhos</h3><div class="keys" id="ks"></div>
+<script>
+const T=new URLSearchParams(location.search).get('t');document.getElementById('ico').src='icon.png?t='+T;
+const COL=['#A6CBB6','#D9A3A8','#F2D98E','#D8C3E1','#BFDDBE','#E7C3A3','#E9B4C9','#BDB7E8'];
+const EM={mic:'🎙️',cam:'📷',brb:'☕',replay:'⏪',mark:'📌',desk:'🔊',panic:'🛡️',shot:'📸'};
+let S={};
+async function act(a){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}await fetch('/api/act?t='+T,{method:'POST',body:JSON.stringify({a})});setTimeout(poll,250)}
+function render(){
+  const st=document.getElementById('st');st.className='st'+(S.obs?' ok':'');st.querySelector('span').textContent=S.obs?'OBS conectado':'sem OBS';
+  const l=document.getElementById('live');l.classList.toggle('on',!!S.live);l.textContent=S.live?'ENCERRAR LIVE':'INICIAR LIVE';
+  const r=document.getElementById('rec');r.classList.toggle('on',!!S.rec);r.textContent=S.rec?'PARAR GRAV.':'GRAVAR';
+  document.getElementById('tm').textContent=S.timer||'';
+  const w=document.getElementById('w');w.style.display=S.warn?'block':'none';w.textContent=S.warn||'';
+  document.getElementById('scs').innerHTML=(S.scenes||[]).map(s=>`<button class="sc${s===S.current?' on':''}" data-s="${encodeURIComponent(s)}">${s.replace(/</g,'&lt;')}</button>`).join('');
+  document.getElementById('ks').innerHTML=(S.keys||[]).map((k,i)=>`<button class="k${k.on?' on':''}" style="background:${COL[i%8]}" data-k="${k.hk}"><span>${EM[k.id]||'•'}</span>${k.label}</button>`).join('');
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>act('scene:'+decodeURIComponent(b.dataset.s)));
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>act('key:'+b.dataset.k));
+}
+document.getElementById('live').onclick=()=>{if(S.live&&!confirm('Encerrar a live?'))return;act('live')};
+document.getElementById('rec').onclick=()=>act('rec');
+async function poll(){try{S=await (await fetch('/api/state?t='+T)).json();render()}catch(e){document.querySelector('#st span').textContent='sem conexão'}}
+poll();setInterval(poll,1000);
+</script></body></html>

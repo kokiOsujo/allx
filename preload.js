@@ -12,5 +12,13 @@ contextBridge.exposeInMainWorld('allx', {
   version: () => ipcRenderer.invoke('app:version'),
   updateInstall: () => ipcRenderer.invoke('update:install'),
   updateCheck: () => ipcRenderer.invoke('update:check'),
-  on: (ch, fn) => { if (/^(livepix:(status|message|history)|update:status)$/.test(ch)) ipcRenderer.on(ch, (e, d) => fn(d)); }
+  push: (ch, m) => ipcRenderer.invoke('overlay:push', ch, m),
+  hotkeys: (on) => ipcRenderer.invoke('hotkeys:set', on),
+  notify: (o) => ipcRenderer.invoke('notify', o),
+  showItem: (p) => ipcRenderer.invoke('shell:show', p),
+  clipVertical: (p) => ipcRenderer.invoke('clip:vertical', p),
+  remoteStart: () => ipcRenderer.invoke('remote:start'),
+  remoteStop: () => ipcRenderer.invoke('remote:stop'),
+  remoteState: (s) => ipcRenderer.invoke('remote:state', s),
+  on: (ch, fn) => { if (/^(livepix:(status|message|history)|update:status|hotkey|remote:act)$/.test(ch)) ipcRenderer.on(ch, (e, d) => fn(d)); }
 });

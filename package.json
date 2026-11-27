@@ -52,10 +52,15 @@
         "repo": "allx",
         "releaseType": "release"
       }
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**"
     ]
   },
   "dependencies": {
-    "electron-updater": "^6.8.11"
+    "electron-updater": "^6.8.11",
+    "ffmpeg-static": "^5.3.0",
+    "qrcode": "^1.5.4"
   },
   "repository": "https://github.com/kokiOsujo/allx"
 }

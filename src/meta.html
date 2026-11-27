@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>ALL.x Meta</title>
+<style>html,body{margin:0;width:100vw;height:100vh;background:transparent;overflow:hidden;font-family:Inter,"Segoe UI",Arial,sans-serif}
+.m{position:absolute;left:36px;top:36px;width:520px;background:rgba(28,30,34,.82);border-radius:22px;padding:18px 22px;color:#fff;box-shadow:0 12px 36px rgba(0,0,0,.35);opacity:0;transition:opacity .5s}
+.m.on{opacity:1}.r{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ti{font-weight:800;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v{font-weight:800;font-size:20px;color:#F8DE7E;white-space:nowrap}
+.bar{margin-top:12px;height:16px;border-radius:16px;background:rgba(255,255,255,.14);overflow:hidden;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:16px;background:linear-gradient(90deg,#F8DE7E,#EF8F7A);transition:width 1.2s cubic-bezier(.2,1,.3,1)}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:s 2.2s infinite}
+@keyframes s{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.p{margin-top:8px;font-size:14px;color:#cfcfd6}.m.pop{animation:pop .6s}@keyframes pop{40%{transform:scale(1.04)}}
+</style></head><body><div class="m" id="m"><div class="r"><div class="ti" id="ti">Meta</div><div class="v" id="v">R$ 0 / R$ 0</div></div><div class="bar"><i id="i"></i></div><div class="p" id="p"></div></div>
+<script>const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});let last=-1;
+new EventSource('/events/goal').onmessage=e=>{const g=JSON.parse(e.data);if(!g||!g.target){m.classList.remove('on');return}m.classList.add('on');
+ ti.textContent=g.title||'Meta';v.textContent=brl(g.current)+' / '+brl(g.target);const pc=Math.min(100,g.current/g.target*100);i.style.width=pc+'%';
+ p.textContent=pc>=100?'Meta batida! Valeu, galera 💜':Math.round(pc)+'% · mande seu Pix';if(last>=0&&g.current>last){m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}last=g.current};</script></body></html>
