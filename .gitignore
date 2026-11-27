@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.log
+keys/
+keypair.json
+Gerador_de_Keys*.html

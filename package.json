@@ -1,0 +1,61 @@
+{
+  "name": "allx",
+  "version": "1.0.0",
+  "description": "Painel de live para OBS",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "release": "electron-builder --win nsis --x64 --publish always"
+  },
+  "keywords": [],
+  "author": "ALL.x",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "resedit": "^1.7.2"
+  },
+  "productName": "ALL.x",
+  "build": {
+    "appId": "com.allx.painel",
+    "productName": "ALL.x",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "icon.ico",
+      "signAndEditExecutable": false
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "afterPack": "./afterPack.js",
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "ALL.x-Setup-${version}.exe",
+      "shortcutName": "ALL.x",
+      "uninstallDisplayName": "ALL.x",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "kokiOsujo",
+        "repo": "allx",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "repository": "https://github.com/kokiOsujo/allx"
+}

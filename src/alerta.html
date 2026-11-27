@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>ALL.x Alerta Pix</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden;width:100vw;height:100vh;font-family:Inter,"Segoe UI",Arial,sans-serif}
+.stage{position:absolute;left:50%;top:6%;width:600px;transform:translateX(-50%)}
+.card{position:relative;width:600px;aspect-ratio:941/765;opacity:0;transform:scale(.4) rotate(-6deg)}
+.card.in{animation:pop .9s cubic-bezier(.2,1.6,.4,1) forwards}
+.card.out{animation:bye .6s ease-in forwards}
+@keyframes pop{0%{opacity:0;transform:scale(.4) rotate(-6deg)}60%{opacity:1}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes bye{to{opacity:0;transform:translateY(-40px) scale(.9)}}
+.card img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
+.shine{position:absolute;left:7%;top:23%;width:86%;height:70%;border-radius:18px;overflow:hidden;pointer-events:none}
+.shine::after{content:"";position:absolute;top:-50%;left:-60%;width:40%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:rotate(20deg);animation:sweep 2.4s ease-in-out .6s infinite}
+@keyframes sweep{to{left:130%}}
+.txt{position:absolute;left:9%;right:9%;top:31%;bottom:10%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.who{font-weight:900;font-size:38px;color:#3b2a10;line-height:1.05;word-break:break-word;text-shadow:0 2px 0 rgba(255,255,255,.6)}
+.amt{font-weight:900;font-size:66px;line-height:1;letter-spacing:-1px;background:linear-gradient(180deg,#FFE36B,#F2A300 55%,#C96F00);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:2px #3c78c8;filter:drop-shadow(0 3px 0 #1d3f75)}
+.lbl{font-weight:800;font-size:18px;color:#7a5410;text-transform:uppercase;letter-spacing:2px}
+.msg{font-weight:600;font-size:24px;color:#3b2a10;max-width:92%;line-height:1.25;margin-top:6px;word-break:break-word}
+.spark{position:absolute;width:10px;height:10px;border-radius:50%;background:#FFE36B;box-shadow:0 0 12px #FFD23F;opacity:0}
+.card.in .spark{animation:fly 1.4s ease-out forwards}
+@keyframes fly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.2)}}
+</style></head>
+<body><div class="stage" id="stage"></div>
+<script>
+const Q=[];let busy=false;
+const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function chime(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[880,1175,1568].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+i*.12);g.gain.linearRampToValueAtTime(.18,a.currentTime+i*.12+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+i*.12+.6);o.connect(g).connect(a.destination);o.start(a.currentTime+i*.12);o.stop(a.currentTime+i*.12+.7)})}catch(e){}}
+function show(m){busy=true;const st=document.getElementById('stage');
+  let sp='';for(let i=0;i<18;i++){const ang=Math.random()*Math.PI*2,r=180+Math.random()*160;sp+=`<i class="spark" style="left:50%;top:22%;--x:${Math.cos(ang)*r}px;--y:${Math.sin(ang)*r}px;animation-delay:${.3+Math.random()*.3}s"></i>`}
+  st.innerHTML=`<div class="card" id="c"><img src="/frame.webp" alt=""><div class="shine"></div>${sp}
+   <div class="txt"><div class="who">${esc(m.username||'Anônimo')}</div><div class="lbl">mandou um pix de</div><div class="amt">${brl(m.amount||0)}</div>${m.message?`<div class="msg">“${esc(m.message)}”</div>`:''}</div></div>`;
+  const c=document.getElementById('c');requestAnimationFrame(()=>c.classList.add('in'));chime();
+  const dur=(m.duration||8)*1000;
+  setTimeout(()=>{c.classList.remove('in');c.style.opacity=1;c.style.transform='none';c.classList.add('out');setTimeout(()=>{st.innerHTML='';busy=false;next()},650)},dur)}
+function next(){if(!busy&&Q.length)show(Q.shift())}
+const es=new EventSource('/events');es.onmessage=e=>{Q.push(JSON.parse(e.data));next()};
+</script></body></html>
