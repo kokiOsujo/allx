@@ -124,6 +124,15 @@ hr.sep{border:0;border-top:1px solid var(--line)}
 .alert.show{display:block}
 
 .trans{margin-top:14px}
+.tprevrow{display:flex;gap:16px;align-items:center;margin:14px 0 4px}
+.tprev{position:relative;width:200px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;flex-shrink:0;background:#000;box-shadow:inset 0 0 0 1px var(--line)}
+.tsc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;font-weight:700;font-size:13px}
+.tsc i{font-style:normal;font-size:26px}
+.tsc.a{background:linear-gradient(135deg,#6C5CE7,#3B2F8F)}.tsc.b{background:linear-gradient(135deg,#F07A63,#C2456B)}
+.tstg{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:linear-gradient(90deg,transparent,var(--coral) 30%,var(--coral) 70%,transparent);transform:translateX(-120%);pointer-events:none}
+.tstg img{width:38px;height:38px;border-radius:10px}
+.tpinfo{display:flex;flex-direction:column;gap:4px;min-width:0}.tpinfo b{font-size:15px}.tpinfo span{font-size:13px;color:var(--text);opacity:.85;line-height:1.4}.tpinfo small{font-size:12px;color:var(--muted)}
+
 .tchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .tchip{padding:9px 16px;border-radius:999px;background:var(--chip);font-size:14px;font-weight:500;transition:transform .12s,background .2s}
 .tchip:active{transform:scale(.96)}
@@ -306,6 +315,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
     <div class="leftcol"><div class="keys" id="keys"></div>
     <div class="card trans"><h3>Transições <small>efeito ao trocar de cena</small></h3>
       <div class="tchips" id="tchips"></div>
+      <div class="tprevrow"><div class="tprev" id="tPrev"><div class="tsc a"><i>🎮</i><span>Jogo</span></div><div class="tsc b"><i>💬</i><span>Conversa</span></div><div class="tstg"><img alt=""></div></div>
+        <div class="tpinfo"><b id="tpName">Esmaecer</b><span id="tpDesc"></span><small>Passe o mouse numa transição pra ver como fica.</small></div></div>
       <div class="dur" id="durRow"><span>Duração</span><input type="range" id="durIn" min="100" max="3000" step="50" value="300"><b id="durTx">0,30 s</b></div>
       <div class="hint">Quer uma animação sua (Stinger, com vídeo)? No OBS, em <b>Transições de cena → + → Stinger</b>, escolha o vídeo. Ela aparece aqui na hora.</div>
     </div></div>
@@ -706,8 +717,27 @@ const DEMO_TRANS=[{name:'Corte',fixed:true},{name:'Esmaecer',fixed:false},{name:
 S.trans=DEMO_TRANS.map(x=>({...x}));S.curTrans='Esmaecer';S.dur=300;
 async function loadTransitions(){try{const r=await OBS.call('GetSceneTransitionList');S.trans=r.transitions.map(t=>({name:t.transitionName,fixed:t.transitionFixed}));S.curTrans=r.currentSceneTransitionName;
   const c=await OBS.call('GetCurrentSceneTransition');if(c.transitionDuration!=null)S.dur=c.transitionDuration}catch(e){}renderTrans()}
+
+const TKIND=n=>{n=(n||'').toLowerCase();return /corte|cut/.test(n)?'cut':/sting/.test(n)?'stinger':/cor|color/.test(n)&&/esmaec|fade/.test(n)?'color':/esmaec|fade/.test(n)?'fade':/desliz|slide/.test(n)?'slide':/swipe|arrast/.test(n)?'swipe':/varr|wipe|luma/.test(n)?'wipe':'fade'};
+const TDESC={cut:'Troca na hora, sem efeito. Bom pra jogo rápido.',fade:'Uma cena some enquanto a outra aparece. Suave e combina com tudo.',color:'Escurece a tela e volta já na outra cena.',slide:'A cena nova empurra a antiga pro lado.',swipe:'A cena nova passa por cima da antiga.',wipe:'Uma linha varre a tela revelando a cena nova.',stinger:'Sua animação passa na frente e a cena troca por trás.'};
+let tpAnim=[],tpT=null,tpFwd=true,tpName=null;
+function tpPlay(name){const k=TKIND(name),d=Math.max(250,k==='stinger'?900:S.dur||300),A=document.querySelector('#tPrev .a'),B=document.querySelector('#tPrev .b'),G=document.querySelector('#tPrev .tstg');
+  tpAnim.forEach(a=>a.cancel());tpAnim=[];const [from,to]=tpFwd?[A,B]:[B,A];tpFwd=!tpFwd;from.style.zIndex=1;to.style.zIndex=2;from.style.opacity=1;to.style.opacity=1;const o={duration:d,easing:'ease-in-out',fill:'forwards'};
+  const an=(el,kf,x)=>tpAnim.push(el.animate(kf,{...o,...x}));
+  if(k==='cut')an(to,[{opacity:0},{opacity:0,offset:.5},{opacity:1,offset:.5},{opacity:1}],{duration:400,easing:'linear'});
+  else if(k==='fade')an(to,[{opacity:0},{opacity:1}]);
+  else if(k==='color'){an(to,[{opacity:0},{opacity:0,offset:.5},{opacity:1}]);an(from,[{filter:'brightness(1)'},{filter:'brightness(0)',offset:.5},{filter:'brightness(0)'}])}
+  else if(k==='slide'){an(to,[{transform:'translateX(100%)'},{transform:'translateX(0)'}]);an(from,[{transform:'translateX(0)'},{transform:'translateX(-100%)'}])}
+  else if(k==='swipe')an(to,[{transform:'translateX(100%)'},{transform:'translateX(0)'}]);
+  else if(k==='wipe')an(to,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],{easing:'linear'});
+  else if(k==='stinger'){an(to,[{opacity:0},{opacity:0,offset:.5},{opacity:1,offset:.5},{opacity:1}],{easing:'linear'});an(G,[{transform:'translateX(-120%)'},{transform:'translateX(120%)'}],{easing:'ease-in-out',fill:'none'})}
+  $('tpName').textContent=name+(k==='cut'||k==='stinger'?'':' · '+(S.dur/1000).toFixed(2).replace('.',',')+' s');$('tpDesc').textContent=TDESC[k]}
+function tpLoop(name){tpName=name;clearTimeout(tpT);const step=()=>{tpPlay(tpName);tpT=setTimeout(step,Math.max(250,S.dur||300)+1300)};step()}
+(()=>{const im=document.querySelector('.logo .mark');if(im)document.querySelector('#tPrev .tstg img').src=im.src})();
 function renderTrans(){
   $('tchips').innerHTML=S.trans.map((t,i)=>`<button class="tchip${t.name===S.curTrans?' on':''}" data-t="${i}">${esc(t.name)}</button>`).join('');
+  $('tchips').querySelectorAll('.tchip').forEach(b=>{b.onmouseenter=()=>tpLoop(S.trans[+b.dataset.t].name);b.onmouseleave=()=>tpLoop(S.curTrans)});
+  if(tpName!==S.curTrans)tpLoop(S.curTrans);
   $('tchips').querySelectorAll('.tchip').forEach(b=>b.onclick=async()=>{const t=S.trans[+b.dataset.t];
     if(S.demo){S.curTrans=t.name;renderTrans();return}
     try{await OBS.call('SetCurrentSceneTransition',{transitionName:t.name});S.curTrans=t.name;await loadTransitions()}catch(e){toast('Não deu: '+e.message)}});
