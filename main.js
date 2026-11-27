@@ -1,4 +1,8 @@
-const { app, BrowserWindow, Menu, shell, ipcMain, safeStorage, globalShortcut, Notification } = require('electron');
+const { app, BrowserWindow, Menu, Tray, nativeImage, shell, ipcMain, safeStorage, globalShortcut, Notification } = require('electron');
+let tray = null, quitting = false, trayTold = false;
+if (!app.requestSingleInstanceLock()) { app.quit(); }
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+app.on('before-quit', () => { quitting = true; });
 const os = require('os');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -148,7 +152,7 @@ ipcMain.handle('premium:remove', () => { try { fs.unlinkSync(licFile()); } catch
 
 /* ---------- Atualização automática (GitHub Releases) ---------- */
 ipcMain.handle('app:version', () => app.getVersion());
-ipcMain.handle('update:install', () => { if (autoUpdater) autoUpdater.quitAndInstall(false, true); });
+ipcMain.handle('update:install', () => { quitting = true; if (autoUpdater) autoUpdater.quitAndInstall(false, true); });
 ipcMain.handle('update:check', async () => { if (!autoUpdater || !app.isPackaged) return 'dev'; try { const r = await autoUpdater.checkForUpdates(); return r && r.updateInfo ? r.updateInfo.version : 'ok'; } catch (e) { return 'erro'; } });
 function setupUpdater() {
   if (!autoUpdater || !app.isPackaged) return;
@@ -248,6 +252,22 @@ ipcMain.handle('remote:start', async () => {
 });
 ipcMain.handle('remote:stop', () => { if (remote.srv) { remote.srv.close(); remote.srv = null; } remote.token = null; return true; });
 
+
+function showWin() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+function setupTray() {
+  try {
+    const img = nativeImage.createFromPath(path.join(__dirname, 'src', 'icon.png')).resize({ width: 16, height: 16 });
+    tray = new Tray(img);
+    tray.setToolTip('ALL.x');
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: 'Abrir ALL.x', click: showWin },
+      { type: 'separator' },
+      { label: 'Sair', click: () => { quitting = true; app.quit(); } }
+    ]));
+    tray.on('click', showWin);
+    tray.on('double-click', showWin);
+  } catch (e) {}
+}
 /* ---------- janela ---------- */
 function create() {
   const splash = new BrowserWindow({ width: 520, height: 380, frame: false, transparent: true, resizable: false, movable: true, alwaysOnTop: true, skipTaskbar: false, center: true, show: true, backgroundColor: '#00000000', icon: path.join(__dirname, 'src', 'icon.png'), webPreferences: { contextIsolation: true } });
@@ -269,6 +289,11 @@ function create() {
     shell.openExternal(url); return { action: 'deny' };
   });
   win.webContents.on('did-finish-load', () => { LP.cfg = loadCfg(); lpStart(); });
+  win.on('close', (e) => {
+    if (quitting || !tray) return;
+    e.preventDefault(); win.hide();
+    if (!trayTold) { trayTold = true; try { if (tray.displayBalloon) tray.displayBalloon({ title: 'ALL.x continua aberto', content: 'Ele ficou aqui na bandeja. Clique no ícone pra voltar ou com o botão direito pra sair.', iconType: 'info' }); else new Notification({ title: 'ALL.x continua aberto', body: 'Ele ficou na bandeja. Clique no ícone pra voltar.' }).show(); } catch (_) {} }
+  });
   win.once('ready-to-show', () => {
     const wait = Math.max(0, 3700 - (Date.now() - t0));
     setTimeout(() => {
@@ -277,5 +302,5 @@ function create() {
     }, wait);
   });
 }
-app.whenReady().then(() => { loadRevoked(); startOverlayServer(); create(); setupUpdater(); setTimeout(syncRevoked, 8000); setInterval(syncRevoked, 3 * 3600e3); });
-app.on('window-all-closed', () => app.quit());
+app.whenReady().then(() => { setupTray(); loadRevoked(); startOverlayServer(); create(); setupUpdater(); setTimeout(syncRevoked, 8000); setInterval(syncRevoked, 3 * 3600e3); });
+app.on('window-all-closed', () => { if (quitting || !tray) app.quit(); });

@@ -162,6 +162,41 @@ hr.sep{border:0;border-top:1px solid var(--line)}
 .sbtn:active{transform:scale(.96)}
 .sbtn.ghost{background:var(--chip);color:var(--text)}
 .modal.wide{width:min(620px,94vw)}
+/* modais v2 */
+.modal.m2{width:min(600px,94vw);padding:22px 24px 18px;max-height:92vh;overflow:auto}
+.m2 .mh{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+.m2 .mhi{width:42px;height:42px;border-radius:13px;background:var(--chip);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.m2 .mht{flex:1;min-width:0}.m2 .mht h2{margin-bottom:2px}.m2 .mht p{margin:0}
+.m2 .mx{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer}.m2 .mx:hover{color:var(--text)}
+.m2 .msec{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.m2 .mcon{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:14px;background:var(--chip);margin-top:14px}
+.m2 .mcd{width:10px;height:10px;border-radius:50%;background:var(--muted);flex-shrink:0;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 0%,transparent)}
+.m2 .mct{flex:1;min-width:0;display:flex;flex-direction:column}.m2 .mct b{font-size:14px}.m2 .mct small{font-size:12px;color:var(--muted)}
+.m2 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m2 .pgrid button{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;text-align:left;transition:border-color .15s,transform .08s}
+.m2 .pgrid button:hover{border-color:var(--muted)}.m2 .pgrid button:active{transform:scale(.98)}
+.m2 .pgrid button i{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.m2 .pgrid button b{font-size:14px;display:block}.m2 .pgrid button small{font-size:11px;color:var(--muted)}
+.m2 .pgrid button.on{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc) inset;background:color-mix(in srgb,var(--pc) 8%,var(--bg))}
+.m2 .mnote{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line)}
+.m2 .mfield{display:flex;flex-direction:column;gap:6px;margin-top:10px;flex:1;min-width:0}.m2 .mfield.sm{flex:0 0 120px}
+.m2 .mfield>span{font-size:13px;font-weight:600}.m2 .mfield em{font-style:normal;font-weight:400;color:var(--muted);font-size:12px;margin-left:4px}
+.m2 .mfield input{margin:0}
+.m2 input:focus{outline:none;border-color:var(--coral);box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 18%,transparent)}
+.m2 .mrow{display:flex;gap:10px}
+.m2 .mpw{position:relative}.m2 .mpw input{padding-right:46px}
+.m2 .meye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:9px;border:none;background:transparent;cursor:pointer;opacity:.6}.m2 .meye:hover{opacity:1;background:var(--line)}
+.m2 .mtabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--chip);margin-top:14px}
+.m2 .mtabs button{height:32px;padding:0 18px;border-radius:999px;border:none;background:transparent;color:var(--muted);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.m2 .mtabs button.on{background:var(--panel);color:var(--text);box-shadow:var(--shadow)}
+.m2 .mtab{margin-top:4px}.m2 .mtab .toggles{margin-top:14px}
+.m2 .mfoot{display:flex;gap:8px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.m2 .mbtn{height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;transition:transform .08s}
+.m2 .mbtn:hover{border-color:var(--muted)}.m2 .mbtn:active{transform:scale(.97)}
+.m2 .mbtn.primary{background:var(--coral);color:#fff;border-color:transparent;padding:0 20px}
+.m2 .mbtn.danger{color:#e5484d;border-color:color-mix(in srgb,#e5484d 40%,transparent);height:34px;font-size:13px}.m2 .mbtn.danger:hover{background:color-mix(in srgb,#e5484d 12%,transparent)}
+@media(max-width:560px){.m2 .pgrid{grid-template-columns:1fr 1fr}}
+
 .info .iprev{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .info .pv{border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--bg);min-width:0}
 .info .pv.cur{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc) inset}
@@ -181,7 +216,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
 .info .ix:hover{color:var(--text)}
 .info .isec{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:10px 0 8px}
 .info .ichips{display:flex;gap:8px;flex-wrap:wrap}
-.info .ichips button{height:32px;padding:0 14px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--text);font:600 13px inherit;cursor:pointer}
+.info .ichips button{height:32px;padding:0 14px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--text);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
 .info .ichips button.on{background:var(--coral);border:1px solid transparent;color:#fff}
 .info .ichips button.new{color:var(--muted)}
 .info .ifield{margin-top:14px}
@@ -196,7 +231,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
 .info .ibar{height:3px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.info .ibar i{display:block;height:100%;width:0;background:var(--coral);transition:width .15s}
 .info .igrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.info .igrid .ifield{margin-top:14px}
 .info .itags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.info .itags span{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--chip)}
-.info .ibtn{height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:600 14px inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:transform .08s,background .15s}
+.info .ibtn{height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:transform .08s,background .15s}
 .info .ibtn:hover{border-color:var(--muted)}.info .ibtn:active{transform:scale(.97)}
 .info .iact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .info .ibtn.accent{border-color:var(--coral);color:var(--coral)}
@@ -340,20 +375,25 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
   </section>
 </div>
 
-<div class="veil" id="veil"><div class="modal">
-  <h2>Configurações</h2>
-  <p>No OBS, abra <b>Ferramentas → Configurações do servidor WebSocket</b>, marque <b>Ativar servidor WebSocket</b> e copie a senha em <b>Mostrar informações de conexão</b>.</p>
-  <label>Endereço</label><input id="fHost" value="localhost">
-  <label>Porta</label><input id="fPort" value="4455">
-  <label>Senha</label><input id="fPass" type="password" placeholder="senha do servidor WebSocket">
-  <label style="margin-top:18px">Extras</label>
-  <div class="toggles">
-    <button data-opt="hk"><b>Atalhos com o jogo aberto</b><small>Ctrl+Alt+M, B, P… e Ctrl+Alt+L pra live</small></button>
-    <button data-opt="rescue"><b>Salva-live</b><small>internet caiu → cena de intervalo e volta sozinho</small></button>
-    <button data-opt="micw"><b>Aviso de mic mudo</b><small>avisa se você falar com o mic mutado</small></button>
-    <button data-opt="vclip"><b>Clipe vertical</b><small>todo Replay vira vídeo pra TikTok, Shorts e Reels</small></button>
+<div class="veil" id="veil"><div class="modal m2">
+  <div class="mh"><div class="mhi">⚙️</div><div class="mht"><h2>Configurações</h2><p>Conexão com o OBS e extras do ALL.x.</p></div><button class="mx" id="mX" title="Fechar">✕</button></div>
+  <div class="mtabs"><button class="on" data-tab="obs">OBS</button><button data-tab="ext">Extras</button></div>
+  <div class="mtab" data-pane="obs">
+    <div class="mcon" id="oCon"><span class="mcd" id="oConDot"></span><div class="mct"><b id="oConName"></b><small id="oConSub"></small></div><button class="mbtn danger" id="oOff">Desconectar</button></div>
+    <div class="mnote">No OBS: <b>Ferramentas → Configurações do servidor WebSocket</b>, marque <b>Ativar</b> e copie a senha em <b>Mostrar informações de conexão</b>.</div>
+    <div class="mrow"><div class="mfield"><span>Endereço</span><input id="fHost" value="localhost"></div><div class="mfield sm"><span>Porta</span><input id="fPort" value="4455"></div></div>
+    <div class="mfield"><span>Senha</span><div class="mpw"><input id="fPass" type="password" placeholder="senha do servidor WebSocket"><button class="meye" data-eye="fPass" title="Mostrar">👁</button></div></div>
   </div>
-  <div class="acts"><button class="pill" id="mCancel">Fechar</button><button class="pill live" id="mOk">Conectar</button></div>
+  <div class="mtab" data-pane="ext" hidden>
+    <div class="toggles">
+      <button data-opt="hk"><b>Atalhos com o jogo aberto</b><small>Ctrl+Alt+M, B, P… e Ctrl+Alt+L pra live</small></button>
+      <button data-opt="rescue"><b>Salva-live</b><small>internet caiu → cena de intervalo e volta sozinho</small></button>
+      <button data-opt="micw"><b>Aviso de mic mudo</b><small>avisa se você falar com o mic mutado</small></button>
+      <button data-opt="vclip"><b>Clipe vertical</b><small>todo Replay vira vídeo pra TikTok, Shorts e Reels</small></button>
+    </div>
+    <div class="mnote" style="margin-top:12px">Fechou no X? O ALL.x continua na bandeja, perto do relógio. Pra sair de vez, clique com o botão direito no ícone e em Sair.</div>
+  </div>
+  <div class="mfoot"><span style="flex:1"></span><button class="mbtn" id="mCancel">Fechar</button><button class="mbtn primary" id="mOk">Conectar</button></div>
 </div></div>
 
 <div class="veil" id="vQ"><div class="modal wide">
@@ -366,15 +406,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
   <div class="warn" id="qWarn"></div>
   <div class="acts"><button class="pill" id="qIdeal">Usar o ideal</button><span style="flex:1"></span><button class="pill" id="qCancel">Fechar</button><button class="pill live" id="qOk">Aplicar</button></div>
 </div></div>
-<div class="veil" id="vP"><div class="modal wide">
-  <h2>Canal da live</h2>
-  <p>Escolha onde vai transmitir. O ALL.x configura o OBS e ajusta a qualidade pro limite da plataforma.</p>
-  <label>Plataforma</label><div class="opt" id="pOpts"></div>
-  <p id="pNote" style="margin:12px 0 0"></p>
-  <label>Servidor (URL)</label><input id="pServer" placeholder="rtmp://...">
-  <label>Chave de transmissão</label><input id="pKey" type="password" placeholder="cole a chave aqui (fica só no OBS)">
-  <label>Nome do canal <span style="font-weight:400;color:var(--muted)">(pro botão de chat)</span></label><input id="pChan" placeholder="ex.: meucanal">
-  <div class="acts"><button class="pill" id="pCancel">Fechar</button><button class="pill live" id="pOk">Conectar canal</button></div>
+<div class="veil" id="vP"><div class="modal m2">
+  <div class="mh"><div class="mhi">📡</div><div class="mht"><h2>Canal da live</h2><p>Onde você vai transmitir. O ALL.x configura o OBS e a qualidade sozinho.</p></div><button class="mx" id="pX" title="Fechar">✕</button></div>
+  <div class="mcon" id="pCon"><span class="mcd" id="pConDot"></span><div class="mct"><b id="pConName"></b><small id="pConSub"></small></div><button class="mbtn danger" id="pOff">Desconectar</button></div>
+  <div class="msec">Plataforma</div><div class="pgrid" id="pOpts"></div>
+  <div class="mnote" id="pNote"></div>
+  <div class="msec">Dados da transmissão</div>
+  <div class="mfield"><span>Servidor (URL)</span><input id="pServer" placeholder="rtmp://..."></div>
+  <div class="mfield"><span>Chave de transmissão</span><div class="mpw"><input id="pKey" type="password" placeholder="cole a chave aqui (fica só no OBS)"><button class="meye" data-eye="pKey" title="Mostrar">👁</button></div></div>
+  <div class="mfield"><span>Nome do canal <em>pro botão de chat</em></span><input id="pChan" placeholder="ex.: meucanal"></div>
+  <div class="mfoot"><span style="flex:1"></span><button class="mbtn" id="pCancel">Fechar</button><button class="mbtn primary" id="pOk">Conectar canal</button></div>
 </div></div>
 <div class="veil" id="vI"><div class="modal wide info">
   <div class="ihead"><div><h2>📝 Dados da live</h2><p>Preencha uma vez, salve como modelo e copie pra plataforma.</p></div><button class="ix" id="iX" title="Fechar">✕</button></div>
@@ -497,7 +538,7 @@ function sha256Bytes(bytes){
 const b64sha=(s)=>btoa(String.fromCharCode(...sha256Bytes(new TextEncoder().encode(s))));
 
 /* ---------- conexão obs-websocket v5 ---------- */
-const OBS={ws:null,ok:false,id:0,pend:{},
+const OBS={ws:null,ok:false,id:0,pend:{},off:localStorage.getItem('allx-obs-off')==='1',
   connect(host,port,pass){
     try{this.ws&&this.ws.close()}catch(e){}
     setStatus('wait','Conectando…');
@@ -514,6 +555,7 @@ const OBS={ws:null,ok:false,id:0,pend:{},
     ws.onclose=(e)=>{const was=this.ok;this.ok=false;Object.values(this.pend).forEach(p=>p.rej(new Error('desconectado')));this.pend={};
       if(e.code===4009){setStatus('','Senha errada');toast('Senha do OBS incorreta.');if(this.manual)openCfg();this.manual=false;return}
       if(this.needPass){this.needPass=false;this.manual=false;clearTimeout(this._rt);this._rt=setTimeout(()=>autoConnect(true),8000);return}
+      if(this.off){setStatus('','Desconectado');enterDemo();return}
       this.manual=false;setStatus('',was?'Desconectado':'Demonstração');if(was){toast('Conexão com o OBS caiu. Tentando de novo…');}
       clearTimeout(this._rt);this._rt=setTimeout(()=>autoConnect(true),4000);enterDemo()};
     ws.onerror=()=>{};
@@ -522,10 +564,15 @@ const OBS={ws:null,ok:false,id:0,pend:{},
 };
 function setStatus(kind,text){$('dot').className='dot'+(kind?' '+kind:'');$('stText').textContent=text}
 function cfg(){return JSON.parse(localStorage.getItem('allx-obs')||'{"host":"localhost","port":"4455","pass":""}')}
-function openCfg(){const c=cfg();$('fHost').value=c.host;$('fPort').value=c.port;$('fPass').value=c.pass;$('veil').classList.add('open')}
+function drawOCon(){const st=$('stText').textContent;$('oConDot').style.background=OBS.ok?'var(--good)':'var(--muted)';$('oConName').textContent=OBS.ok?'Conectado ao OBS':'OBS desconectado';$('oConSub').textContent=OBS.ok?(cfg().host+':'+cfg().port):(OBS.off?'Você desconectou. Toque em Conectar pra voltar.':'Modo '+(st||'demonstração'));$('oOff').style.display=OBS.ok?'':'none'}
+function cfgTab(t){document.querySelectorAll('#veil [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('#veil [data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t);$('mOk').style.display=t==='obs'?'':'none'}
+function openCfg(){const c=cfg();$('fHost').value=c.host;$('fPort').value=c.port;$('fPass').value=c.pass;cfgTab('obs');drawOCon();$('veil').classList.add('open')}
+document.querySelectorAll('#veil [data-tab]').forEach(b=>b.onclick=()=>cfgTab(b.dataset.tab));
+$('mX').onclick=()=>$('veil').classList.remove('open');
+$('oOff').onclick=()=>{if(S.live)return toast('Encerre a live antes de desconectar do OBS.');OBS.off=true;localStorage.setItem('allx-obs-off','1');clearTimeout(OBS._rt);try{OBS.ws&&OBS.ws.close()}catch(e){}setTimeout(drawOCon,300);toast('Desconectado do OBS')};
 $('btnCfg').onclick=openCfg; $('mCancel').onclick=()=>$('veil').classList.remove('open');
-$('mOk').onclick=()=>{const c={host:$('fHost').value.trim()||'localhost',port:$('fPort').value.trim()||'4455',pass:$('fPass').value};localStorage.setItem('allx-obs',JSON.stringify(c));$('veil').classList.remove('open');clearTimeout(OBS._rt);OBS.manual=true;OBS.connect(c.host,c.port,c.pass)};
-function autoConnect(silent){const c=cfg();OBS.connect(c.host,c.port,c.pass)}
+$('mOk').onclick=()=>{OBS.off=false;localStorage.removeItem('allx-obs-off');const c={host:$('fHost').value.trim()||'localhost',port:$('fPort').value.trim()||'4455',pass:$('fPass').value};localStorage.setItem('allx-obs',JSON.stringify(c));$('veil').classList.remove('open');clearTimeout(OBS._rt);OBS.manual=true;OBS.connect(c.host,c.port,c.pass)};
+function autoConnect(silent){if(OBS.off){setStatus('','Desconectado');enterDemo();return}const c=cfg();OBS.connect(c.host,c.port,c.pass)}
 
 /* ---------- estado ---------- */
 const S={demo:true,scenes:[],current:'',prevScene:'',thumbs:{},inputs:[],special:{},live:false,rec:false,liveStart:0,recStart:0,
@@ -767,11 +814,17 @@ function renderPlat(){const p=plat();const P=p&&PLAT[p.id];
   $('pLabel').textContent=P?(P.name+(p.chan?' · '+p.chan:'')):'Escolher canal';$('pDot').style.background=P?P.color:'';
   $('btnChat').style.display=P&&P.chat&&p.chan?'':'none'}
 let pSel='kick';
-function openPlat(){const p=plat();pSel=p?p.id:'kick';$('pChan').value=p?.chan||'';$('pKey').value='';drawPlatOpts(true);$('vP').classList.add('open')}
-function drawPlatOpts(fill){$('pOpts').innerHTML=Object.entries(PLAT).map(([k,v])=>`<button data-p="${k}" class="${k===pSel?'on':''}">${v.name}</button>`).join('');
+function drawPCon(){const p=plat(),P=p&&PLAT[p.id];$('pCon').style.display=P?'':'none';if(!P)return;$('pConDot').style.background=P.color;$('pConName').textContent='Conectado: '+P.name+(p.chan?' · '+p.chan:'');$('pConSub').textContent=p.server||''}
+function openPlat(){drawPCon();const p=plat();pSel=p?p.id:'kick';$('pChan').value=p?.chan||'';$('pKey').value='';drawPlatOpts(true);$('vP').classList.add('open')}
+function drawPlatOpts(fill){$('pOpts').innerHTML=Object.entries(PLAT).map(([k,v])=>`<button data-p="${k}" class="${k===pSel?'on':''}" style="--pc:${v.color}"><i style="background:${v.color}"></i><span><b>${v.name}</b><small>${k==='custom'?'qualquer RTMP':'até '+(v.maxH>=2160?'4K':v.maxH+'p')+' '+v.maxFps+'fps'}</small></span></button>`).join('');
   $('pOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{pSel=b.dataset.p;drawPlatOpts(true)});
   const P=PLAT[pSel];$('pNote').textContent=P.note;if(fill){const p=plat();$('pServer').value=(p&&p.id===pSel&&p.server)||P.server}}
-$('btnPlat').onclick=openPlat;$('pCancel').onclick=()=>$('vP').classList.remove('open');
+$('btnPlat').onclick=openPlat;$('pCancel').onclick=$('pX').onclick=()=>$('vP').classList.remove('open');
+$('pOff').onclick=async()=>{if(S.live)return toast('Encerre a live antes de desconectar.');const p=plat();if(!p)return;
+  if(!confirm('Desconectar o canal '+PLAT[p.id].name+'? A chave sai do OBS e você pode conectar outro depois.'))return;
+  if(!S.demo&&OBS.ok){try{await OBS.call('SetStreamServiceSettings',{streamServiceType:'rtmp_custom',streamServiceSettings:{server:'',key:'',use_auth:false}})}catch(e){}}
+  localStorage.removeItem('allx-plat');renderPlat();drawPCon();$('pChan').value='';$('pKey').value='';toast('Canal desconectado');};
+document.querySelectorAll('.m2 [data-eye]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.eye);i.type=i.type==='password'?'text':'password';b.style.opacity=i.type==='text'?1:''});
 $('pOk').onclick=async()=>{const P=PLAT[pSel],server=$('pServer').value.trim(),key=$('pKey').value.trim(),chan=$('pChan').value.trim().replace(/^@/,'');
   if(!server){toast('Cole o servidor da '+P.name+'.');return}
   if(!S.demo){if(!key){toast('Cole a chave de transmissão.');return}
