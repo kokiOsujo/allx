@@ -324,6 +324,8 @@ hr.sep{border:0;border-top:1px solid var(--line)}
   <p>Aponte a câmera do celular pro código. O celular precisa estar no <b>mesmo Wi-Fi</b> do PC. Se o Windows perguntar, clique em <b>Permitir acesso</b>.</p>
   <img id="phQr" alt="" style="width:240px;height:240px;border-radius:18px;background:#fff;padding:8px;margin:6px auto;display:block">
   <p id="phUrl" style="font-size:12px;word-break:break-all;margin:8px 0 0"></p>
+  <div id="phNets" style="font-size:12px;color:var(--muted);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center"></div>
+  <p style="font-size:12px;margin-top:10px">Ainda não abriu? No Windows, procure <b>Permitir um aplicativo pelo Firewall</b>, clique em Alterar configurações e marque <b>ALL.x</b> em <b>Privada</b> e <b>Pública</b>.</p>
   <div class="acts"><button class="pill" id="phOff">Desligar</button><span style="flex:1"></span><button class="pill live" id="phClose">Pronto</button></div>
 </div></div>
 <div class="veil" id="vGo"><div class="modal wide">
@@ -789,7 +791,9 @@ setInterval(()=>{if(!remoteOn||!window.allx)return;
     keys:KEYS.map(k=>({id:k.id,hk:k.hk,label:k.label(),on:k.on()}))})},800);
 $('btnPhone').onclick=async()=>{
   if(!window.allx)return toast('O controle pelo celular funciona no app ALL.x.exe.');
-  const r=await window.allx.remoteStart();remoteOn=true;$('phQr').src=r.qr;$('phUrl').textContent=r.url;$('vPh').classList.add('open')};
+  const r=await window.allx.remoteStart();remoteOn=true;const show=i=>{const x=r.list[i];$('phQr').src=x.qr;$('phUrl').textContent=x.url;
+    $('phNets').innerHTML=r.list.length>1?'Não abriu? Tente outra rede: '+r.list.map((n,j)=>`<button class="tchip${j===i?' on':''}" data-n="${j}">${esc(n.name)} · ${n.ip}</button>`).join(''):'';
+    $('phNets').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>show(+b.dataset.n))};show(0);$('vPh').classList.add('open')};
 $('phClose').onclick=()=>$('vPh').classList.remove('open');
 $('phOff').onclick=async()=>{await window.allx.remoteStop();remoteOn=false;$('vPh').classList.remove('open');toast('Controle pelo celular desligado')};
 

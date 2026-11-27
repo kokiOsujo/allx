@@ -185,9 +185,19 @@ ipcMain.handle('clip:vertical', (e, input) => new Promise((resolve) => {
 
 /* ---------- Controle pelo celular (Wi-Fi) ---------- */
 let remote = { srv: null, token: null, state: {}, pending: new Map() };
-function lanIP() {
-  for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) if (a.family === 'IPv4' && !a.internal && !/^169\./.test(a.address)) return a.address;
-  return '127.0.0.1';
+function lanIPs() {
+  const bad = /vethernet|virtual|vmware|vbox|hyper-v|wsl|docker|loopback|bluetooth|tailscale|zerotier|hamachi|radmin|vpn/i;
+  const out = [];
+  for (const [name, list] of Object.entries(os.networkInterfaces())) for (const a of list || []) {
+    if (a.family !== 'IPv4' || a.internal || /^169\./.test(a.address)) continue;
+    let score = 0;
+    if (/^192\.168\./.test(a.address)) score += 3; else if (/^10\./.test(a.address)) score += 2; else if (/^172\./.test(a.address)) score += 1;
+    if (/wi-?fi|wlan|wireless|ethernet|eth|en0|en1/i.test(name)) score += 2;
+    if (bad.test(name)) score -= 5;
+    out.push({ ip: a.address, name, score });
+  }
+  out.sort((a, b) => b.score - a.score);
+  return out.length ? out : [{ ip: '127.0.0.1', name: 'local', score: 0 }];
 }
 const RPORT = 4467;
 ipcMain.handle('remote:state', (e, st) => { remote.state = st; });
@@ -210,10 +220,14 @@ ipcMain.handle('remote:start', async () => {
     remote.srv.on('error', () => {});
     remote.srv.listen(RPORT, '0.0.0.0');
   }
-  const url = `http://${lanIP()}:${RPORT}/?t=${remote.token}`;
-  let qr = '';
-  try { qr = await require('qrcode').toDataURL(url, { margin: 1, width: 360, color: { dark: '#1C1E22', light: '#FFFFFF' } }); } catch (e) {}
-  return { url, qr };
+  const list = [];
+  for (const n of lanIPs()) {
+    const url = `http://${n.ip}:${RPORT}/?t=${remote.token}`;
+    let qr = '';
+    try { qr = await require('qrcode').toDataURL(url, { margin: 1, width: 360, color: { dark: '#1C1E22', light: '#FFFFFF' } }); } catch (e) {}
+    list.push({ ip: n.ip, name: n.name, url, qr });
+  }
+  return { list, url: list[0].url, qr: list[0].qr };
 });
 ipcMain.handle('remote:stop', () => { if (remote.srv) { remote.srv.close(); remote.srv = null; } remote.token = null; return true; });
 

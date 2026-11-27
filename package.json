@@ -39,7 +39,7 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "artifactName": "ALL.x-Setup-${version}.exe",
+      "artifactName": "ALL.x-Setup.exe",
       "shortcutName": "ALL.x",
       "uninstallDisplayName": "ALL.x",
       "runAfterFinish": true,
