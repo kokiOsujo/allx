@@ -221,6 +221,7 @@ hr.sep{border:0;border-top:1px solid var(--line)}
     <button class="pill rec" id="btnRec" title="Atalho: F10"><span class="recdot"></span><span>GRAVAR</span></button>
     <button class="pill" id="btnQuality" title="Qualidade da live"><span id="qLabel">1080p · 60fps · 6000 kbps</span>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button class="pill" id="btnInfo" title="Título, descrição e categoria da live">📝 Dados da live</button>
     <button class="pill" id="btnPlat" title="Canal e plataforma"><span class="pdot" id="pDot"></span><span id="pLabel">Escolher canal</span></button>
     <div class="spacer"></div>
     
@@ -300,6 +301,17 @@ hr.sep{border:0;border-top:1px solid var(--line)}
   <label>Chave de transmissão</label><input id="pKey" type="password" placeholder="cole a chave aqui (fica só no OBS)">
   <label>Nome do canal <span style="font-weight:400;color:var(--muted)">(pro botão de chat)</span></label><input id="pChan" placeholder="ex.: meucanal">
   <div class="acts"><button class="pill" id="pCancel">Fechar</button><button class="pill live" id="pOk">Conectar canal</button></div>
+</div></div>
+<div class="veil" id="vI"><div class="modal wide">
+  <h2>Dados da live</h2>
+  <p>Título, descrição, categoria e tags num lugar só. Salve modelos pra reusar e copie pra plataforma com um clique.</p>
+  <label>Modelos salvos</label><div class="opt" id="iPresets"></div>
+  <label>Título <span id="iCnt" style="font-weight:400;color:var(--muted)"></span></label><input id="iTitle" maxlength="140" placeholder="ex.: RANQUEADA ATÉ O MESTRE 🔥 !pix">
+  <label>Categoria / jogo</label><input id="iCat" placeholder="ex.: Valorant">
+  <label>Tags <span style="font-weight:400;color:var(--muted)">(separe por vírgula)</span></label><input id="iTags" placeholder="ex.: pt-br, ranked, fps">
+  <label>Descrição</label><textarea id="iDesc" rows="5" placeholder="Redes, regras do chat, link do Pix..." style="width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:10px 14px;font:inherit;resize:vertical"></textarea>
+  <div class="acts" style="flex-wrap:wrap"><button class="pill" id="iCopyT">Copiar título</button><button class="pill" id="iCopyD">Copiar descrição</button><button class="pill" id="iCopyA">Copiar tudo</button><button class="pill" id="iOpen">Abrir painel</button></div>
+  <div class="acts"><button class="pill" id="iSave">Salvar como modelo</button><button class="pill" id="iDel">Apagar modelo</button><span style="flex:1"></span><button class="pill" id="iCancel">Fechar</button><button class="pill live" id="iOk">Salvar</button></div>
 </div></div>
 <div class="veil" id="vX"><div class="modal">
   <h2>Pix pela LivePix</h2>
@@ -664,6 +676,27 @@ $('pOk').onclick=async()=>{const P=PLAT[pSel],server=$('pServer').value.trim(),k
 };
 $('btnChat').onclick=()=>{const p=plat();const P=p&&PLAT[p.id];if(P&&P.chat&&p.chan)window.open(P.chat(p.chan),'allxchat','width=420,height=760')};
 
+
+/* ---------- dados da live ---------- */
+const DASH={kick:c=>'https://dashboard.kick.com/',youtube:c=>'https://www.youtube.com/livestreaming',twitch:c=>c?`https://dashboard.twitch.tv/u/${encodeURIComponent(c)}/stream-manager`:'https://dashboard.twitch.tv/',tiktok:c=>'https://www.tiktok.com/live',facebook:c=>'https://www.facebook.com/live/producer',custom:c=>null};
+const info=()=>JSON.parse(localStorage.getItem('allx-info')||'{}');
+const presets=()=>JSON.parse(localStorage.getItem('allx-presets')||'[]');
+function readI(){return{title:$('iTitle').value.trim(),cat:$('iCat').value.trim(),tags:$('iTags').value.trim(),desc:$('iDesc').value}}
+function fillI(d){$('iTitle').value=d.title||'';$('iCat').value=d.cat||'';$('iTags').value=d.tags||'';$('iDesc').value=d.desc||'';cntI()}
+function cntI(){$('iCnt').textContent='('+$('iTitle').value.length+'/140)'}
+let iSel=-1;
+function drawPresets(){const ps=presets();$('iPresets').innerHTML=ps.length?ps.map((x,i)=>`<button data-i="${i}" class="${i===iSel?'on':''}">${(x.name||x.title||'Modelo').replace(/</g,'&lt;').slice(0,28)}</button>`).join(''):'<span style="color:var(--muted);font-size:13px">Nenhum ainda. Preencha e toque em Salvar como modelo.</span>';
+  $('iPresets').querySelectorAll('button').forEach(b=>b.onclick=()=>{iSel=+b.dataset.i;fillI(presets()[iSel]);drawPresets()})}
+function openInfo(){iSel=-1;fillI(info());drawPresets();const p=plat();$('iOpen').textContent=p&&PLAT[p.id]?'Abrir painel da '+PLAT[p.id].name:'Abrir painel';$('vI').classList.add('open')}
+async function copyTx(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast(msg)}}
+$('btnInfo').onclick=openInfo;$('iCancel').onclick=()=>$('vI').classList.remove('open');$('iTitle').oninput=cntI;
+$('iOk').onclick=()=>{localStorage.setItem('allx-info',JSON.stringify(readI()));$('vI').classList.remove('open');toast('Dados da live salvos ✓')};
+$('iCopyT').onclick=()=>{const d=readI();if(!d.title)return toast('Escreva o título primeiro.');copyTx(d.title,'Título copiado ✓')};
+$('iCopyD').onclick=()=>{const d=readI();if(!d.desc.trim())return toast('Escreva a descrição primeiro.');copyTx(d.desc,'Descrição copiada ✓')};
+$('iCopyA').onclick=()=>{const d=readI();copyTx([d.title,d.cat&&'Categoria: '+d.cat,d.tags&&'Tags: '+d.tags,d.desc].filter(Boolean).join('\n\n'),'Tudo copiado ✓')};
+$('iOpen').onclick=()=>{const p=plat();if(!p||!DASH[p.id])return toast('Escolha o canal da live primeiro.');const u=DASH[p.id](p.chan);if(!u)return toast('Essa plataforma não tem painel conhecido.');localStorage.setItem('allx-info',JSON.stringify(readI()));copyTx(readI().title||'','Título copiado. Cole no painel ✓');window.open(u,'_blank')};
+$('iSave').onclick=()=>{const d=readI();if(!d.title)return toast('Escreva o título primeiro.');const ps=presets();d.name=d.cat?d.cat+' · '+d.title.slice(0,14):d.title.slice(0,24);if(iSel>=0)ps[iSel]=d;else{ps.push(d);iSel=ps.length-1}localStorage.setItem('allx-presets',JSON.stringify(ps.slice(-12)));drawPresets();toast('Modelo salvo ✓')};
+$('iDel').onclick=()=>{if(iSel<0)return toast('Toque num modelo pra apagar.');const ps=presets();ps.splice(iSel,1);localStorage.setItem('allx-presets',JSON.stringify(ps));iSel=-1;drawPresets();toast('Modelo apagado')};
 /* ---------- qualidade ---------- */
 const RES=[[720,1280],[900,1600],[1080,1920],[1440,2560],[2160,3840]];
 const FPS=[30,48,60,120,144];
