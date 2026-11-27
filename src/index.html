@@ -153,6 +153,16 @@ hr.sep{border:0;border-top:1px solid var(--line)}
 .sbtn:active{transform:scale(.96)}
 .sbtn.ghost{background:var(--chip);color:var(--text)}
 .modal.wide{width:min(620px,94vw)}
+.info .iprev{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.info .pv{border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--bg);min-width:0}
+.info .pv.cur{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc) inset}
+.info .pvh{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;margin-bottom:6px}
+.info .pvh b{width:8px;height:8px;border-radius:50%;background:var(--pc)}
+.info .pvh em{margin-left:auto;font-style:normal;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.info .pvh em.ok{color:#2fa36b}.info .pvh em.bad{color:#e5484d}
+.info .pvt{font-size:12.5px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.info .pvs{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){.info .iprev{grid-template-columns:1fr}}
 .modal.info{width:min(640px,94vw);padding:24px 26px 20px}
 .info .ihead{display:flex;align-items:flex-start;gap:12px}.info .ihead>div{flex:1}.info .ihead p{margin-bottom:6px}
 .info .ix{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer;font-size:14px}
@@ -337,7 +347,8 @@ hr.sep{border:0;border-top:1px solid var(--line)}
   <div class="isec">Modelos</div><div class="opt ichips" id="iPresets"></div>
   <div class="ifield"><div class="ilab"><span>Título</span><span id="iCnt" class="icnt"></span></div>
     <div class="iwrap"><input id="iTitle" maxlength="140" placeholder="ex.: RANQUEADA ATÉ O MESTRE 🔥 !pix"><button class="icp" id="iCopyT" title="Copiar título">⧉</button></div>
-    <div class="ibar"><i id="iBar"></i></div></div>
+    <div class="ibar"><i id="iBar"></i></div>
+    <div class="iprev" id="iPrev"></div></div>
   <div class="igrid">
     <div class="ifield"><div class="ilab"><span>Categoria / jogo</span></div><input id="iCat" placeholder="ex.: Valorant"></div>
     <div class="ifield"><div class="ilab"><span>Tags</span><span class="icnt">separe por vírgula</span></div><input id="iTags" placeholder="ex.: pt-br, ranked, fps"><div class="itags" id="iTagv"></div></div>
@@ -726,13 +737,18 @@ const info=()=>JSON.parse(localStorage.getItem('allx-info')||'{}');
 const presets=()=>JSON.parse(localStorage.getItem('allx-presets')||'[]');
 function readI(){return{title:$('iTitle').value.trim(),cat:$('iCat').value.trim(),tags:$('iTags').value.trim(),desc:$('iDesc').value}}
 function fillI(d){$('iTitle').value=d.title||'';$('iCat').value=d.cat||'';$('iTags').value=d.tags||'';$('iDesc').value=d.desc||'';cntI()}
-function cntI(){const n=$('iTitle').value.length;$('iCnt').textContent=n+'/140';$('iCnt').classList.toggle('warn',n>120);$('iBar').style.width=(n/1.4)+'%';$('iTagv').innerHTML=$('iTags').value.split(',').map(t=>t.trim()).filter(Boolean).slice(0,10).map(t=>'<span>#'+t.replace(/</g,'&lt;')+'</span>').join('')}
+function cntI(){const n=$('iTitle').value.length;$('iCnt').textContent=n+'/140';$('iCnt').classList.toggle('warn',n>120);$('iBar').style.width=(n/1.4)+'%';drawPrev();$('iTagv').innerHTML=$('iTags').value.split(',').map(t=>t.trim()).filter(Boolean).slice(0,10).map(t=>'<span>#'+t.replace(/</g,'&lt;')+'</span>').join('')}
+const TLIM=[['twitch','Twitch',140,'#9146FF'],['youtube','YouTube',100,'#FF3B30'],['kick','Kick',100,'#53FC18']];
+function drawPrev(){const t=$('iTitle').value,c=$('iCat').value,n=[...t].length,p=plat(),cur=p&&p.id;const e=x=>x.replace(/[&<]/g,m=>m=='&'?'&amp;':'&lt;');
+  const L=[...TLIM].sort((a,b)=>(b[0]===cur)-(a[0]===cur));
+  $('iPrev').innerHTML=L.map(([id,nm,lim,col])=>{const ok=n<=lim;const shown=ok?t:[...t].slice(0,lim).join('');
+    return `<div class="pv ${id===cur?'cur':''}" style="--pc:${col}" title="${ok?'Cabe inteiro':'Passa '+(n-lim)+' caracteres: a plataforma corta o final'}"><div class="pvh"><b></b>${nm}<em class="${n?ok?'ok':'bad':''}">${n?(ok?'✓ ':'⚠ ')+n+'/'+lim:'0/'+lim}</em></div><div class="pvt">${e(shown)||'<span style=\"color:var(--muted);font-weight:500\">Seu título aparece aqui</span>'}</div><div class="pvs">${e(c)||'Categoria'}</div></div>`}).join('')}
 let iSel=-1;
 function drawPresets(){const ps=presets();$('iPresets').innerHTML=ps.length?ps.map((x,i)=>`<button data-i="${i}" class="${i===iSel?'on':''}">${(x.name||x.title||'Modelo').replace(/</g,'&lt;').slice(0,28)}</button>`).join(''):'<span style="color:var(--muted);font-size:13px">Nenhum ainda. Preencha e toque em 💾 Salvar modelo.</span>';if(ps.length)$('iPresets').insertAdjacentHTML('beforeend','<button data-i="-1" class="new">+ Novo</button>');
   $('iPresets').querySelectorAll('button').forEach(b=>b.onclick=()=>{iSel=+b.dataset.i;fillI(iSel<0?{}:presets()[iSel]);drawPresets()})}
 function openInfo(){iSel=-1;fillI(info());drawPresets();const p=plat();$('iOpen').textContent=p&&PLAT[p.id]?'↗ Abrir painel da '+PLAT[p.id].name:'↗ Abrir painel';$('vI').classList.add('open')}
 async function copyTx(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast(msg)}}
-$('btnInfo').onclick=openInfo;$('iCancel').onclick=()=>$('vI').classList.remove('open');$('iTitle').oninput=cntI;$('iTags').oninput=cntI;$('iX').onclick=()=>$('vI').classList.remove('open');
+$('btnInfo').onclick=openInfo;$('iCancel').onclick=()=>$('vI').classList.remove('open');$('iTitle').oninput=cntI;$('iTags').oninput=cntI;$('iCat').oninput=drawPrev;$('iX').onclick=()=>$('vI').classList.remove('open');
 $('iOk').onclick=()=>{localStorage.setItem('allx-info',JSON.stringify(readI()));$('vI').classList.remove('open');toast('Dados da live salvos ✓')};
 $('iCopyT').onclick=()=>{const d=readI();if(!d.title)return toast('Escreva o título primeiro.');copyTx(d.title,'Título copiado ✓')};
 $('iCopyD').onclick=()=>{const d=readI();if(!d.desc.trim())return toast('Escreva a descrição primeiro.');copyTx(d.desc,'Descrição copiada ✓')};
