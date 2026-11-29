@@ -16,6 +16,12 @@ jobs:
       - name: Versão automática (1.0.N)
         shell: bash
         run: npm version "1.0.$((GITHUB_RUN_NUMBER + 1))" --no-git-tag-version --allow-same-version
+      - name: Credenciais LivePix (Entrar com LivePix)
+        shell: bash
+        env:
+          LP_ID: ${{ secrets.LIVEPIX_CLIENT_ID }}
+          LP_SECRET: ${{ secrets.LIVEPIX_CLIENT_SECRET }}
+        run: node -e "require('fs').writeFileSync('lp.json',JSON.stringify({id:process.env.LP_ID||'',secret:process.env.LP_SECRET||''}))"
       - run: npm ci
       - name: Gerar instalador e publicar release
         run: npx electron-builder --win nsis --x64 --publish always

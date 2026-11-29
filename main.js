@@ -68,7 +68,48 @@ function loadCfg() {
 }
 const LP = { cfg: null, token: null, exp: 0, seen: new Set(), primed: false, timer: null, status: 'off' };
 function lpStatus(s, detail) { LP.status = s; win && win.webContents.send('livepix:status', { status: s, detail: detail || '' }); }
+let LPAPP = {}; try { LPAPP = JSON.parse(fs.readFileSync(path.join(__dirname, 'lp.json'), 'utf8')); } catch (e) {}
+const LP_REDIR = 'http://127.0.0.1:4468/livepix/callback';
+async function lpOauth(params) {
+  const body = new URLSearchParams(Object.assign({ client_id: LPAPP.id, client_secret: LPAPP.secret }, params));
+  const r = await fetch('https://oauth.livepix.gg/oauth2/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+  if (!r.ok) throw new Error('LivePix recusou (' + r.status + ')');
+  return r.json();
+}
+function lpLogin(withOffline = true) {
+  return new Promise((resolve) => {
+    if (!LPAPP.id) return resolve({ ok: false, error: 'Entrar com LivePix ainda não está ativo nesta versão.' });
+    const state = require('crypto').randomBytes(12).toString('hex');
+    const srv = require('http').createServer(async (q, s) => {
+      const u = new URL(q.url, 'http://127.0.0.1');
+      if (u.pathname !== '/livepix/callback') { s.writeHead(404); return s.end(); }
+      const page = (t) => { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); s.end(`<body style="font-family:sans-serif;background:#15161c;color:#fff;display:grid;place-items:center;height:100vh"><h2>${t}</h2></body>`); };
+      srv.close(); clearTimeout(to);
+      if (u.searchParams.get('error') === 'invalid_scope' && withOffline) { page('Só um instante…'); return resolve(await lpLogin(false)); }
+      if (u.searchParams.get('state') !== state || !u.searchParams.get('code')) { page('Não deu certo. Volte ao ALL.x e tente de novo.'); return resolve({ ok: false, error: 'login cancelado' }); }
+      try {
+        const j = await lpOauth({ grant_type: 'authorization_code', code: u.searchParams.get('code'), redirect_uri: LP_REDIR });
+        const old = loadCfg() || {};
+        LP.cfg = { mode: 'oauth', access: j.access_token, refresh: j.refresh_token || '', exp: Date.now() + (j.expires_in || 3600) * 1000, duration: old.duration || 8 };
+        saveCfg(LP.cfg); lpStart(); page('Pronto! Pode voltar pro ALL.x ✓'); win && (win.show(), win.focus()); resolve({ ok: true });
+      } catch (e) { page('Não deu certo: ' + e.message); resolve({ ok: false, error: e.message }); }
+    });
+    const to = setTimeout(() => { srv.close(); resolve({ ok: false, error: 'tempo esgotado' }); }, 5 * 60000);
+    srv.on('error', () => resolve({ ok: false, error: 'porta 4468 ocupada' }));
+    srv.listen(4468, '127.0.0.1', () => {
+      const p = new URLSearchParams({ client_id: LPAPP.id, redirect_uri: LP_REDIR, response_type: 'code', scope: withOffline ? 'messages:read offline_access' : 'messages:read', state });
+      shell.openExternal('https://oauth.livepix.gg/oauth2/auth?' + p);
+    });
+  });
+}
 async function lpToken() {
+  if (LP.cfg && LP.cfg.mode === 'oauth') {
+    if (LP.cfg.access && Date.now() < LP.cfg.exp - 60000) return LP.cfg.access;
+    if (!LP.cfg.refresh) throw new Error('a sessão da LivePix expirou, clique em Entrar com LivePix');
+    const j = await lpOauth({ grant_type: 'refresh_token', refresh_token: LP.cfg.refresh });
+    Object.assign(LP.cfg, { access: j.access_token, refresh: j.refresh_token || LP.cfg.refresh, exp: Date.now() + (j.expires_in || 3600) * 1000 }); saveCfg(LP.cfg);
+    return LP.cfg.access;
+  }
   if (LP.token && Date.now() < LP.exp - 60000) return LP.token;
   const body = new URLSearchParams({ grant_type: 'client_credentials', client_id: LP.cfg.clientId, client_secret: LP.cfg.clientSecret, scope: 'messages:read' });
   const r = await fetch('https://oauth.livepix.gg/oauth2/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
@@ -81,7 +122,7 @@ async function lpPoll() {
   try {
     const t = await lpToken();
     const r = await fetch('https://api.livepix.gg/v2/messages?limit=20&page=1', { headers: { Authorization: 'Bearer ' + t } });
-    if (r.status === 401) { LP.token = null; throw new Error('token expirado'); }
+    if (r.status === 401) { LP.token = null; if (LP.cfg.mode === 'oauth') LP.cfg.exp = 0; throw new Error('token expirado'); }
     if (!r.ok) throw new Error('LivePix respondeu ' + r.status);
     const j = await r.json();
     const list = (j.data || []).slice().reverse();
@@ -97,16 +138,18 @@ async function lpPoll() {
 }
 function lpStart() {
   clearInterval(LP.timer); LP.primed = false; LP.seen.clear(); LP.token = null;
-  if (!LP.cfg || !LP.cfg.clientId || !LP.cfg.clientSecret) { lpStatus('off'); return; }
+  if (!LP.cfg || (LP.cfg.mode !== 'oauth' && (!LP.cfg.clientId || !LP.cfg.clientSecret))) { lpStatus('off'); return; }
   lpStatus('connecting'); lpPoll(); LP.timer = setInterval(lpPoll, 5000);
 }
 
-ipcMain.handle('livepix:get', () => { const c = loadCfg(); return c ? { clientId: c.clientId, hasSecret: !!c.clientSecret, duration: c.duration || 8, status: LP.status } : null; });
+ipcMain.handle('livepix:get', () => { const c = loadCfg(); return c ? { oauth: c.mode === 'oauth', loginReady: !!LPAPP.id, clientId: c.clientId, hasSecret: !!c.clientSecret, duration: c.duration || 8, status: LP.status } : null; });
 ipcMain.handle('livepix:save', (e, c) => {
   const old = loadCfg() || {};
-  LP.cfg = { clientId: c.clientId, clientSecret: c.clientSecret || old.clientSecret, duration: c.duration || 8 };
+  LP.cfg = c.durOnly && old.mode ? Object.assign(old, { duration: c.duration || 8 }) : { clientId: c.clientId, clientSecret: c.clientSecret || old.clientSecret, duration: c.duration || 8 };
   saveCfg(LP.cfg); lpStart(); return true;
 });
+ipcMain.handle('livepix:ready', () => !!LPAPP.id);
+ipcMain.handle('livepix:login', () => lpLogin());
 ipcMain.handle('livepix:off', () => { try { fs.unlinkSync(cfgFile()); } catch (e) {} LP.cfg = null; lpStart(); return true; });
 ipcMain.handle('alert:test', (e, m) => { pushAlert(m); return sseClients.size; });
 ipcMain.handle('overlay:url', () => `http://127.0.0.1:${PORT}/alerta`);

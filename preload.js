@@ -3,6 +3,8 @@ contextBridge.exposeInMainWorld('allx', {
   desktop: true,
   livepixGet: () => ipcRenderer.invoke('livepix:get'),
   livepixSave: (c) => ipcRenderer.invoke('livepix:save', c),
+  livepixLogin: () => ipcRenderer.invoke('livepix:login'),
+  livepixReady: () => ipcRenderer.invoke('livepix:ready'),
   livepixOff: () => ipcRenderer.invoke('livepix:off'),
   testAlert: (m) => ipcRenderer.invoke('alert:test', m),
   overlayUrl: () => ipcRenderer.invoke('overlay:url'),
