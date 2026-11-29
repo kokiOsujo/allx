@@ -499,12 +499,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
   <p id="xLead">Entre com a sua conta LivePix e autorize o ALL.x. Fica guardado criptografado só neste PC.</p>
   <button class="pill live" id="xLogin" style="width:100%;height:48px;justify-content:center;margin-top:10px">Entrar com LivePix</button>
   <div id="xLogged" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:var(--chip);font-weight:600">● Conectado pela conta LivePix</div>
-  <details id="xAdv" style="margin-top:12px"><summary style="cursor:pointer;color:var(--muted);font-size:13px">Usar Client ID e Secret (avançado)</summary>
-  <p style="font-size:12px">Na LivePix, em Configurações, crie uma aplicação com a permissão <b>messages:read</b>.</p>
-  <label>Client ID</label><input id="xId">
-  <label>Client Secret</label><input id="xSecret" type="password" placeholder="••••••••"></details>
   <label>Tempo do alerta na tela (segundos)</label><input id="xDur" type="number" min="3" max="30" value="8">
-  <div class="acts"><button class="pill" id="xOff">Desligar</button><span style="flex:1"></span><button class="pill" id="xCancel">Fechar</button><button class="pill live" id="xOk">Ligar Pix</button></div>
+  <div class="acts"><button class="pill" id="xOff">Desligar</button><span style="flex:1"></span><button class="pill" id="xCancel">Fechar</button><button class="pill live" id="xOk">Salvar</button></div>
 </div></div>
 <div class="veil" id="vPr"><div class="modal">
   <h2>ALL.x Premium <small id="prVer" style="font-size:12px;font-weight:500;color:var(--muted);margin-left:6px"></small></h2>
@@ -979,16 +975,14 @@ $('pixObs').onclick=async()=>{if(!window.allx)return toast('Disponível no app A
     toast(added?`Alerta de Pix colocado em ${added} cena(s) ✓`:'O alerta já está em todas as cenas ✓')}
   catch(e){toast('Não deu: '+e.message)}};
 async function openPixCfg(){if(!window.allx)return toast('O Pix funciona no app ALL.x.exe.');const c=await window.allx.livepixGet();
-  const ready=await window.allx.livepixReady();$('xLogin').style.display=ready?'':'none';$('xLogged').style.display=c?.oauth?'':'none';$('xLogin').textContent=c?.oauth?'Entrar com outra conta':'Entrar com LivePix';
-  $('xAdv').open=!ready&&!c?.oauth;$('xLead').textContent=ready?'Entre com a sua conta LivePix e autorize o ALL.x. Fica guardado criptografado só neste PC.':'Cole o Client ID e o Client Secret da sua aplicação LivePix. Fica guardado criptografado só neste PC.';
-  $('xId').value=c?.clientId||'';$('xSecret').value='';$('xSecret').placeholder=c?.hasSecret?'(já salvo, deixe em branco pra manter)':'client secret';$('xDur').value=c?.duration||8;$('vX').classList.add('open')}
+  $('xLogin').style.display='';$('xLogged').style.display=c?.oauth?'':'none';$('xLogin').textContent=c?.oauth?'Entrar com outra conta':'Entrar com LivePix';
+  $('xDur').value=c?.duration||8;$('vX').classList.add('open')}
 $('pixCfg').onclick=openPixCfg;$('xCancel').onclick=()=>$('vX').classList.remove('open');
 $('xLogin').onclick=async()=>{const d=Math.max(3,Math.min(30,+$('xDur').value||8));localStorage.setItem('allx-pixdur',d);$('xLogin').textContent='Abrindo a LivePix no navegador…';
   const r=await window.allx.livepixLogin();if(r.ok){await window.allx.livepixSave({durOnly:true,duration:d});$('vX').classList.remove('open');toast('LivePix conectada ✓')}else{toast('LivePix: '+r.error);openPixCfg()}};
-$('xOk').onclick=async()=>{const id=$('xId').value.trim();const d=Math.max(3,Math.min(30,+$('xDur').value||8));localStorage.setItem('allx-pixdur',d);const c=await window.allx.livepixGet();
+$('xOk').onclick=async()=>{const id='';const d=Math.max(3,Math.min(30,+$('xDur').value||8));localStorage.setItem('allx-pixdur',d);const c=await window.allx.livepixGet();
   if(!id&&c?.oauth){await window.allx.livepixSave({durOnly:true,duration:d});$('vX').classList.remove('open');return toast('Salvo ✓')}
-  if(!id)return toast('Clique em Entrar com LivePix ou cole o Client ID.');
-  await window.allx.livepixSave({clientId:id,clientSecret:$('xSecret').value.trim(),duration:d});$('vX').classList.remove('open');setPixSt('conectando…')};
+  toast('Clique em Entrar com LivePix.')};
 $('xOff').onclick=async()=>{await window.allx.livepixOff();$('vX').classList.remove('open');setPixSt('desligado');toast('Pix desligado')};
 if(window.allx){
   window.allx.on('livepix:status',s=>{if(s.status==='ok')setPixSt('● conectado','var(--good)');else if(s.status==='error'){setPixSt('erro','var(--bad)');toast('LivePix: '+s.detail)}else if(s.status==='connecting')setPixSt('conectando…');else setPixSt('desligado')});
